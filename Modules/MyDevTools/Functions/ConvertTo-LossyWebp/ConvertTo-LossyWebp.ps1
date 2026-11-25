@@ -32,7 +32,7 @@ function ConvertTo-LossyWebP {
         [ValidateNotNullOrWhiteSpace()]
         [ValidateScript({
                 if (-not (Test-StrictPath -LiteralPath $_)) {
-                    "The path '$($_)' does not exist."
+                    throw "The path '$($_)' does not exist."
                 }
                 if (Test-StrictPath -LiteralPath $_ -PathType 'Leaf') {
                     throw "The path '$($_)' is not a directory."
