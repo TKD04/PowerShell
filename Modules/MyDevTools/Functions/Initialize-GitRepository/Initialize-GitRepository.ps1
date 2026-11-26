@@ -12,20 +12,22 @@ function Initialize-GitRepository {
         [switch]$UseNode
     )
 
+    [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
+    [string]$gitignoreFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.gitignore'
+    [string]$templateGitignoreName = $UseNode ? 'OS_Node.gitignore' : 'OS.gitignore'
+
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
     }
-    if (Test-StrictPath -LiteralPath './.git' -PathType 'Container') {
+    if (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container') {
         throw 'Git repository is already in place.'
     }
 
-    [string]$templateGitignoreName = $UseNode ? 'OS_Node.gitignore' : 'OS.gitignore'
-
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Git repository')) {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', $templateGitignoreName |
-        Copy-Item -Destination './.gitignore' -Force
+        Copy-Item -Destination $gitignoreFullName -Force
         git init
-        git add './.gitignore'
+        git add $gitignoreFullName
         git commit -m 'chore: initial commit'
     }
 }

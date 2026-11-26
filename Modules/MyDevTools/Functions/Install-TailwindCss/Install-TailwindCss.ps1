@@ -25,16 +25,20 @@ function Install-TailwindCss {
             $devDependencies += '@tailwindcss/vite'
         }
         else {
+            [string]$srcDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'src'
+            [string]$postCssConfigFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'postcss.config.mjs'
+            [string]$cssFullName = Join-Path -Path $srcDirectoryFullName -ChildPath 'style.css'
+
             $devDependencies += @(
                 '@tailwindcss/postcss'
                 'postcss'
                 'postcss-load-config'
             )
-            $null = New-Item -Path './src' -ItemType 'Directory' -Force
+            $null = New-Item -Path $srcDirectoryFullName -ItemType 'Directory' -Force
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'postcss.config.mjs' |
-            Copy-Item -Destination './postcss.config.mjs' -Force
+            Copy-Item -Destination $postCssConfigFullName -Force
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'style.css' |
-            Copy-Item -Destination './src/style.css' -Force
+            Copy-Item -Destination $cssFullName -Force
         }
         pnpm add -D @devDependencies
     }

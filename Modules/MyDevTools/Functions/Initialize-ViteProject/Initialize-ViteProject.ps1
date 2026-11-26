@@ -18,18 +18,21 @@ function Initialize-ViteProject {
         [switch]$DeployToGitHubPages
     )
 
+    [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
+    [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath './package.json'
+
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
     }
     if (-not (Test-CommandExists -Command 'pnpm')) {
         throw 'The command "pnpm" does not exist.'
     }
-    if (Test-StrictPath -LiteralPath './.git' -PathType 'Container') {
+    if (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container') {
         throw 'Git repository is already in place.'
     }
     # Ensure "TypeScript + React Compiler (Rolldown)" is selected for React projects.
     if ($UseReact) {
-        [hashtable]$package = Import-Json -LiteralPath './package.json'
+        [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
         [bool]$hasBabelPluginReactCompiler = $package.ContainsKey('devDependencies') -and $package['devDependencies'].ContainsKey('babel-plugin-react-compiler')
 
         if (-not $hasBabelPluginReactCompiler) {
@@ -43,15 +46,15 @@ function Initialize-ViteProject {
         # Add the "@/ -> ./src" alias and Tailwind @import to the Vite config and CSS.
         if ($UseReact) {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-react.config.ts' |
-            Copy-Item -Destination './vite.config.ts' -Force
+            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'vite.config.ts') -Force
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-react-index.css' |
-            Copy-Item -Destination './src/index.css' -Force
+            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'index.css') -Force
         }
         else {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite.config.ts' |
-            Copy-Item -Destination './vite.config.ts' -Force
+            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'vite.config.ts') -Force
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-style.css' |
-            Copy-Item -Destination './src/style.css' -Force
+            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'style.css') -Force
         }
         Install-TypeScript -Environment ($UseReact ? 'ViteReact' : 'Vite') -WhatIf $false
         Install-EsLint -Environment ($UseReact ? 'ViteReact' : 'Vite') -WhatIf $false
@@ -64,17 +67,17 @@ function Initialize-ViteProject {
             'preview' = 'vite preview --open'
         } -WhatIf $false
         if ($DeployToGitHubPages) {
-            [string]$workflowDirectory = './.github/workflows'
-            [string]$workflowFileName = 'pnpm-vite.yml'
-            [string]$workflowDestPath = Join-Path -Path $workflowDirectory -ChildPath $workflowFileName
+            [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
+            [string]$workflowYmlName = 'pnpm-vite.yml'
+            [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
-            if (Test-Path -Path $workflowDestPath -PathType 'Leaf') {
+            if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
                 Write-Warning -Message 'The workflow file is already in place (skip).'
             }
             else {
-                $null = New-Item -Path $workflowDirectory -ItemType 'Directory' -Force
-                Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowFileName |
-                Copy-Item -Destination $workflowDestPath -Force
+                $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
+                Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
+                Copy-Item -Destination $workflowYmlFullName -Force
             }
         }
 

@@ -7,6 +7,9 @@ function Initialize-PnpmProject {
     [OutputType([System.Void])]
     param()
 
+    [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
+    [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath './package.json'
+
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
     }
@@ -16,19 +19,19 @@ function Initialize-PnpmProject {
     if (-not (Test-CommandExists -Command 'pnpm')) {
         throw 'The command "pnpm" does not exist.'
     }
-    if (-not (Test-StrictPath -LiteralPath './.git' -PathType 'Container')) {
+    if (-not (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container')) {
         throw 'Git repository must be initialized.'
     }
-    if (Test-StrictPath -LiteralPath './package.json') {
+    if (Test-StrictPath -LiteralPath $packageJsonFullName) {
         throw 'Project already initialized.'
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize pnpm project')) {
         corepack prepare pnpm@latest --activate
         pnpm init
-        [hashtable]$package = Import-Json -LiteralPath './package.json'
+        [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
         $package['private'] = $true
-        Export-Json -LiteralPath './package.json' -Hashtable $package
+        Export-Json -LiteralPath $packageJsonFullName -Hashtable $package
         git add .
         git commit -m 'chore: init pnpm project'
     }

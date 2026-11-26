@@ -22,7 +22,13 @@ function Install-EsLint {
         throw 'The command "pnpm" does not exist.'
     }
 
-    [string]$eslintConfigSource = ''
+    [string]$eslintConfigMjsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'eslint.config.mjs'
+    [hashtable]$eslintConfigTemplates = @{
+        'Node'      = 'eslint-node.config.mjs'
+        'Vite'      = 'eslint-browser-vite.config.mjs'
+        'ViteReact' = 'eslint-browser-vite-react.config.mjs'
+        'Next'      = 'eslint-browser-next.config.mjs'
+    }
     [string[]]$devDependencies = @(
         '@e18e/eslint-plugin'
         '@eslint/json'
@@ -56,26 +62,22 @@ function Install-EsLint {
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install ESLint')) {
         switch ($Environment) {
-            'Node' {
-                $eslintConfigSource = Join-Path -Path 'templates' -ChildPath 'eslint-node.config.mjs'
-            }
-            'Vite' {
-                $eslintConfigSource = Join-Path -Path 'templates' -ChildPath 'eslint-browser-vite.config.mjs'
-            }
             'ViteReact' {
-                $eslintConfigSource = Join-Path -Path 'templates' -ChildPath 'eslint-browser-vite-react.config.mjs'
-                if (Test-StrictPath -LiteralPath './eslint.config.js' -PathType 'Leaf') {
-                    Remove-Item -LiteralPath './eslint.config.js'
+                [string]$eslintConfigJsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'eslint.config.js'
+
+                if (Test-StrictPath -LiteralPath $eslintConfigJsFullName -PathType 'Leaf') {
+                    Remove-Item -LiteralPath $eslintConfigJsFullName
                 }
             }
             'Next' {
-                [hashtable]$package = Import-Json -LiteralPath './package.json'
-                [bool]$hasNpmScriptLint = $package.ContainsKey('scripts') -and $package['scripts'].ContainsKey('lint')
+                [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
+                [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
+                [bool]$shouldRemoveNextJsLintConfig = $package.ContainsKey('scripts') -and
+                $package['scripts'].ContainsKey('lint')
 
-                if ($hasNpmScriptLint) {
+                if ($shouldRemoveNextJsLintConfig) {
                     pnpm rm 'eslint-config-next'
                 }
-                $eslintConfigSource = Join-Path -Path 'templates' -ChildPath 'eslint-browser-next.config.mjs'
             }
         }
         <# pnpm-workspace.yaml #>
@@ -83,15 +85,18 @@ function Install-EsLint {
         # its own pnpm-workspace.yaml with allowBuilds entries
         # for esbuild, sharp, and unrs-resolver.
         if ($Environment -ne 'Next') {
-            Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'pnpm-workspace.yaml' |
-            Copy-Item -Destination './pnpm-workspace.yaml' -Force
+            [string]$pnpmWorkspaceYmlName = 'pnpm-workspace.yaml'
+            [string]$pnpmWorkspaceYmlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath $pnpmWorkspaceYmlName
+
+            Join-Path -Path $PSScriptRoot -ChildPath 'templates', $pnpmWorkspaceYmlName |
+            Copy-Item -Destination $pnpmWorkspaceYmlFullName -Force
         }
 
         pnpm add -D @devDependencies
         Add-NpmScript -NameToScript @{
             'lint' = 'eslint . --cache'
         } -WhatIf $false
-        Join-Path -Path $PSScriptRoot -ChildPath $eslintConfigSource |
-        Copy-Item -Destination './eslint.config.mjs' -Force
+        Join-Path -Path $PSScriptRoot -ChildPath $eslintConfigTemplates[$Environment] |
+        Copy-Item -Destination $eslintConfigMjsFullName -Force
     }
 }

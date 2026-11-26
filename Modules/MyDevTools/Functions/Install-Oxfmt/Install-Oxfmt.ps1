@@ -16,14 +16,15 @@ function Install-Oxfmt {
         throw 'The command "pnpm" does not exist.'
     }
 
+    [string]$templateOxfmtrcName = $UseTailwindCss ? '.oxfmtrc-tailwindcss.json' : '.oxfmtrc.json'
+    [string]$oxfmtrcFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.oxfmtrc.json'
     [string[]]$devDependencies = @(
         'oxfmt'
     )
-    [string]$templateOxfmtrcName = $UseTailwindCss ? '.oxfmtrc-tailwindcss.json' : '.oxfmtrc.json'
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Oxfmt')) {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', $templateOxfmtrcName |
-        Copy-Item -Destination './.oxfmtrc.json' -Force
+        Copy-Item -Destination $oxfmtrcFullName -Force
         Add-NpmScript -NameToScript @{
             'format' = 'oxfmt'
         } -WhatIf $false

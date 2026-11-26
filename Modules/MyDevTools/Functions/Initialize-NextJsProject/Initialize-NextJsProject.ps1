@@ -14,23 +14,28 @@ function Initialize-NextJsProject {
         [switch]$DeployToGitHubPages
     )
 
+    [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
+    [string]$pnpmLockYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-lock.yaml'
+
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
     }
     if (-not (Test-CommandExists -Command 'pnpm')) {
         throw 'The command "pnpm" does not exist.'
     }
-    if (-not (Test-StrictPath -LiteralPath './.git' -PathType 'Container')) {
+    if (-not (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container')) {
         throw 'Git repository must be initialized.'
     }
-    if (-not (Test-StrictPath -LiteralPath './pnpm-lock.yaml' -PathType 'Leaf')) {
-        throw 'The path "./pnpm-lock.yaml" does not exist.'
+    if (-not (Test-StrictPath -LiteralPath $pnpmLockYamlFullName -PathType 'Leaf')) {
+        throw "The path $($pnpmLockYamlFullName) does not exist."
     }
     if (-not (Test-GitClean)) {
         throw 'Git working tree or staging area must not contain any uncommitted changes.'
     }
 
-    [hashtable]$missingCompilerOptions = @{
+    [string]$tsConfigJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'tsconfig.json'
+    [hashtable]$tsConfig = Import-Json -LiteralPath $tsConfigJsonFullName
+    [hashtable]$strictCompilerOptions = @{
         <# Type Checking #>
         'allowUnreachableCode'               = $false
         'allowUnusedLabels'                  = $false
@@ -53,48 +58,50 @@ function Initialize-NextJsProject {
         <# Projects #>
         'tsBuildInfoFile'                    = './node_modules/.tmp/tsconfig.tsbuildinfo'
     }
-    [hashtable]$tsConfig = Import-Json -LiteralPath './tsconfig.json'
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Next.js project')) {
         <# .gitignore #>
         # Replace the gitignore created by "create-next-app" with a custom gitignore
         # that combines rules for Windows, macOS, Linux, Node, and Next.js.
+        [string]$gitIgnoreFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.gitignore'
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'OS_Node_Nextjs.gitignore' |
-        Copy-Item -Destination './.gitignore' -Force
+        Copy-Item -Destination $gitIgnoreFullName -Force
 
         <# pnpm-workspace.yaml #>
         # Add pnpm-workspace.yaml to allow required packages to run build scripts.
+        [string]$pnpmWorkspaceYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-workspace.yaml'
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'pnpm-workspace.yaml' |
-        Copy-Item -Destination './pnpm-workspace.yaml' -Force
+        Copy-Item -Destination $pnpmWorkspaceYamlFullName -Force
 
         <# globals.d.ts #>
         # Add globals.d.ts so layout.tsx can import "./global.css" without TypeScript errors.
+        [string]$globalsDTsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'globals.d.ts'
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'globals.d.ts' |
-        Copy-Item -Destination './globals.d.ts' -Force
+        Copy-Item -Destination $globalsDTsFullName -Force
 
         <# tsconfig.json #>
         $tsConfig['compilerOptions'] ??= @{}
-        foreach ($key in $missingCompilerOptions.Keys) {
-            $tsConfig['compilerOptions'][$key] = $missingCompilerOptions[$key]
+        foreach ($key in $strictCompilerOptions.Keys) {
+            $tsConfig['compilerOptions'][$key] = $strictCompilerOptions[$key]
         }
-        Export-Json -LiteralPath './tsconfig.json' -Hashtable $tsConfig -WhatIf $false
+        Export-Json -LiteralPath $tsConfigJsonFullName -Hashtable $tsConfig -WhatIf $false
 
         Install-EsLint -Environment 'Next' -WhatIf $false
         Install-Oxfmt -UseTailwindCss -WhatIf $false
         Install-Vitest -WhatIf $false -WhatIf $false
         Initialize-VsCodeSetting -Environment 'Frontend' -WhatIf $false
         if ($DeployToGitHubPages) {
-            [string]$workflowDirectory = './.github/workflows'
-            [string]$workflowFileName = 'pnpm-nextjs.yml'
-            [string]$workflowDestPath = Join-Path -Path $workflowDirectory -ChildPath $workflowFileName
+            [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
+            [string]$workflowYmlName = 'pnpm-nextjs.yml'
+            [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
-            if (Test-Path -Path $workflowDestPath -PathType 'Leaf') {
+            if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
                 Write-Warning -Message 'The workflow file is already in place (skip).'
             }
             else {
-                $null = New-Item -Path $workflowDirectory -ItemType 'Directory' -Force
-                Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowFileName |
-                Copy-Item -Destination $workflowDestPath -Force
+                $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
+                Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
+                Copy-Item -Destination $workflowYmlFullName -Force
             }
             # Remove the preview script because GitHub Pages only serves static exports.
             Remove-NpmScript -ScriptName 'preview' -WhatIf $false
