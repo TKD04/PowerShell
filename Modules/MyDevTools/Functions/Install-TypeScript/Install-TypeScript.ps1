@@ -101,7 +101,6 @@ function Install-TypeScript {
             $tsConfig['compilerOptions']['moduleDetection'] = 'force'
             $tsConfig['compilerOptions']['target'] = 'ES2023'
             $tsConfig['compilerOptions']['noEmit'] = $true
-
         }
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript')) {
