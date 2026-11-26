@@ -60,47 +60,64 @@ function Install-TypeScript {
             'skipLibCheck'                       = $true
         }
     }
+    # https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
+    # https://github.com/tsconfig/bases/tree/main/bases
+    # For Node.js 24.
+    [hashtable]$nodeCompilerOptions = @{
+        'module'           = 'nodenext'
+        'moduleResolution' = 'nodenext'
+        'types'            = @('node')
+        'outDir'           = './dist'
+        'lib'              = @('es2024')
+        'target'           = 'es2024'
+    }
+    [hashtable]$viteCompilerOptions = @{
+        'module'           = 'esnext'
+        'moduleResolution' = 'bundler'
+        'paths'            = @{
+            '@/*' = @(
+                './src/*'
+            )
+        }
+        'types'            = @('vite/client')
+        'lib'              = @(
+            'ES2023'
+            'DOM'
+            'DOM.Iterable'
+        )
+        'moduleDetection'  = 'force'
+        'target'           = 'ES2023'
+        'noEmit'           = $true
+    }
+    [hashtable]$viteReactOverrideCompilerOptions = @{
+        'tsBuildInfoFile' = './node_modules/.tmp/tsconfig.app.tsbuildinfo'
+        'jsx'             = 'react-jsx'
+    }
     [string[]]$devDependencies = @(
         'typescript'
     )
 
-    switch -Wildcard ($Environment) {
+    switch ($Environment) {
         'Node' {
-            # https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
-            # https://github.com/tsconfig/bases/tree/main/bases
-            # For Node.js 24.
-            $tsConfig['compilerOptions']['module'] = 'nodenext'
-            $tsConfig['compilerOptions']['moduleResolution'] = 'nodenext'
-            $tsConfig['compilerOptions']['types'] = @('node')
-            $tsConfig['compilerOptions']['outDir'] = './dist'
-            $tsConfig['compilerOptions']['lib'] = @('es2024')
-            $tsConfig['compilerOptions']['target'] = 'es2024'
-
+            foreach ($key in $nodeCompilerOptions.Keys) {
+                $tsConfig['compilerOptions'][$key] = $nodeCompilerOptions[$key]
+            }
             $devDependencies += '@types/node'
         }
-        'Vite*' {
-            if ($Environment -ceq 'ViteReact') {
-                $tsConfigJsonName = 'tsconfig.app.json'
+        'Vite' {
+            foreach ($key in $viteCompilerOptions.Keys) {
+                $tsConfig['compilerOptions'][$key] = $viteCompilerOptions[$key]
+            }
+        }
+        'ViteReact' {
+            foreach ($key in $viteCompilerOptions.Keys) {
+                $tsConfig['compilerOptions'][$key] = $viteCompilerOptions[$key]
+            }
+            foreach ($key in $viteReactOverrideCompilerOptions.Keys) {
+                $tsConfig['compilerOptions'][$key] = $viteReactOverrideCompilerOptions[$key]
+            }
 
-                $tsConfig['compilerOptions']['tsBuildInfoFile'] = './node_modules/.tmp/tsconfig.app.tsbuildinfo'
-                $tsConfig['compilerOptions']['jsx'] = 'react-jsx'
-            }
-            $tsConfig['compilerOptions']['module'] = 'esnext'
-            $tsConfig['compilerOptions']['moduleResolution'] = 'bundler'
-            $tsConfig['compilerOptions']['paths'] = @{
-                '@/*' = @(
-                    './src/*'
-                )
-            }
-            $tsConfig['compilerOptions']['types'] = @('vite/client')
-            $tsConfig['compilerOptions']['lib'] = @(
-                'ES2023'
-                'DOM'
-                'DOM.Iterable'
-            )
-            $tsConfig['compilerOptions']['moduleDetection'] = 'force'
-            $tsConfig['compilerOptions']['target'] = 'ES2023'
-            $tsConfig['compilerOptions']['noEmit'] = $true
+            $tsConfigJsonName = 'tsconfig.app.json'
         }
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript')) {
