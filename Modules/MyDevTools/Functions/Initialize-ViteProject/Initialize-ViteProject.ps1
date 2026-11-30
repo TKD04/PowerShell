@@ -19,7 +19,7 @@ function Initialize-ViteProject {
     )
 
     [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
-    [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath './package.json'
+    [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
 
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
