@@ -107,7 +107,7 @@ function Start-MicrosoftRewardsSearch {
             # Humane fake: Randomly simulate Page Down scrolling (0 to 2 times).
             [int]$pageDownCount = Get-Random -Minimum 0 -Maximum 3
             for ([int]$i = 0; $i -lt $pageDownCount; $i += 1) {
-                [System.Windows.Forms.SendKeys]::SendWait('PGDN')
+                [System.Windows.Forms.SendKeys]::SendWait('{PGDN}')
                 Start-Sleep -Milliseconds (Get-Random -Minimum 400 -Maximum 900)
             }
             # 5. Wait for a random interval.
