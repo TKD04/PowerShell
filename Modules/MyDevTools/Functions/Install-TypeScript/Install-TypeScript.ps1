@@ -104,7 +104,7 @@ function Install-TypeScript {
     }
     if ($Environment -eq 'ViteReact') {
         $tsConfigJsonName = 'tsconfig.app.json'
-        # Override Vite compilerOptions with ViteReact one later.
+        # Overwrite Vite compilerOptions with ViteReact one later.
         foreach ($key in $compilerOptionsTemplates['Vite'].Keys) {
             $tsConfig['compilerOptions'][$key] = $compilerOptionsTemplates['Vite'][$key]
         }
