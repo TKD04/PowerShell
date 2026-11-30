@@ -2,7 +2,7 @@
     [OutputType([System.Void])]
     param ()
 
-    Remove-DirectoryFast -Directory $PWD
+    Remove-DirectoryFast -LiteralPath $PWD.ProviderPath
 }
 
 Set-Alias -Name 'cldir' -Value 'Clear-Directory'
