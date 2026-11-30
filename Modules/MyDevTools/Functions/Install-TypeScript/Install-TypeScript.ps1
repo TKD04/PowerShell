@@ -60,65 +60,57 @@ function Install-TypeScript {
             'skipLibCheck'                       = $true
         }
     }
-    # https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
-    # https://github.com/tsconfig/bases/tree/main/bases
-    # For Node.js 24.
-    [hashtable]$nodeCompilerOptions = @{
-        'module'           = 'nodenext'
-        'moduleResolution' = 'nodenext'
-        'types'            = @('node')
-        'outDir'           = './dist'
-        'lib'              = @('es2024')
-        'target'           = 'es2024'
-    }
-    [hashtable]$viteCompilerOptions = @{
-        'module'           = 'esnext'
-        'moduleResolution' = 'bundler'
-        'paths'            = @{
-            '@/*' = @(
-                './src/*'
-            )
+    [hashtable]$compilerOptionsTemplates = @{
+        # https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
+        # https://github.com/tsconfig/bases/tree/main/bases
+        # For Node.js 24.
+        'Node'      = @{
+            'module'           = 'nodenext'
+            'moduleResolution' = 'nodenext'
+            'types'            = @('node')
+            'outDir'           = './dist'
+            'lib'              = @('es2024')
+            'target'           = 'es2024'
         }
-        'types'            = @('vite/client')
-        'lib'              = @(
-            'ES2023'
-            'DOM'
-            'DOM.Iterable'
-        )
-        'moduleDetection'  = 'force'
-        'target'           = 'ES2023'
-        'noEmit'           = $true
-    }
-    [hashtable]$viteReactOverrideCompilerOptions = @{
-        'tsBuildInfoFile' = './node_modules/.tmp/tsconfig.app.tsbuildinfo'
-        'jsx'             = 'react-jsx'
+        'Vite'      = @{
+            'module'           = 'esnext'
+            'moduleResolution' = 'bundler'
+            'paths'            = @{
+                '@/*' = @(
+                    './src/*'
+                )
+            }
+            'types'            = @('vite/client')
+            'lib'              = @(
+                'ES2023'
+                'DOM'
+                'DOM.Iterable'
+            )
+            'moduleDetection'  = 'force'
+            'target'           = 'ES2023'
+            'noEmit'           = $true
+        }
+        'ViteReact' = @{
+            'tsBuildInfoFile' = './node_modules/.tmp/tsconfig.app.tsbuildinfo'
+            'jsx'             = 'react-jsx'
+        }
     }
     [string[]]$devDependencies = @(
         'typescript'
     )
 
-    switch ($Environment) {
-        'Node' {
-            foreach ($key in $nodeCompilerOptions.Keys) {
-                $tsConfig['compilerOptions'][$key] = $nodeCompilerOptions[$key]
-            }
-            $devDependencies += '@types/node'
+    if ($Environment -eq 'Node') {
+        $devDependencies += '@types/node'
+    }
+    if ($Environment -eq 'ViteReact') {
+        $tsConfigJsonName = 'tsconfig.app.json'
+        # Override Vite compilerOptions with ViteReact one later.
+        foreach ($key in $compilerOptionsTemplates['Vite'].Keys) {
+            $tsConfig['compilerOptions'][$key] = $compilerOptionsTemplates['Vite'][$key]
         }
-        'Vite' {
-            foreach ($key in $viteCompilerOptions.Keys) {
-                $tsConfig['compilerOptions'][$key] = $viteCompilerOptions[$key]
-            }
-        }
-        'ViteReact' {
-            foreach ($key in $viteCompilerOptions.Keys) {
-                $tsConfig['compilerOptions'][$key] = $viteCompilerOptions[$key]
-            }
-            foreach ($key in $viteReactOverrideCompilerOptions.Keys) {
-                $tsConfig['compilerOptions'][$key] = $viteReactOverrideCompilerOptions[$key]
-            }
-
-            $tsConfigJsonName = 'tsconfig.app.json'
-        }
+    }
+    foreach ($key in $compilerOptionsTemplates[$Environment].Keys) {
+        $tsConfig['compilerOptions'][$key] = $compilerOptionsTemplates[$Environment][$key]
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript')) {
         pnpm add -D @devDependencies
