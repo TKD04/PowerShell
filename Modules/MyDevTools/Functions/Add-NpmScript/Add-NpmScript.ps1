@@ -27,6 +27,6 @@ function Add-NpmScript {
         $package['scripts'][$key] = $NameToScript[$key]
     }
     if ($PSCmdlet.ShouldProcess($packageJsonFullName, "Add npm script(s): [$($scriptNames)]")) {
-        Export-Json -LiteralPath $packageJsonFullName -Hashtable $package -WhatIf $false
+        Export-Json -LiteralPath $packageJsonFullName -Hashtable $package
     }
 }

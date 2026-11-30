@@ -27,7 +27,7 @@ function Install-Oxfmt {
         Copy-Item -Destination $oxfmtrcFullName -Force
         Add-NpmScript -NameToScript @{
             'format' = 'oxfmt'
-        } -WhatIf $false
+        }
         pnpm add -D @devDependencies
     }
 }

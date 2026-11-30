@@ -32,6 +32,6 @@ function Remove-NpmScript {
         $package.Remove('scripts')
     }
     if ($PSCmdlet.ShouldProcess($packageJsonFullName, "Remove npm script: '$($ScriptName)'")) {
-        Export-Json -LiteralPath $packageJsonFullName -Hashtable $package -WhatIf $false
+        Export-Json -LiteralPath $packageJsonFullName -Hashtable $package
     }
 }

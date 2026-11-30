@@ -41,7 +41,7 @@ function Initialize-ViteProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Vite project')) {
-        Initialize-GitRepository -UseNode -WhatIf $false
+        Initialize-GitRepository -UseNode
         pnpm install
         # Add the "@/ -> ./src" alias and Tailwind @import to the Vite config and CSS.
         if ($UseReact) {
@@ -56,16 +56,16 @@ function Initialize-ViteProject {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-style.css' |
             Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'style.css') -Force
         }
-        Install-TypeScript -Environment ($UseReact ? 'ViteReact' : 'Vite') -WhatIf $false
-        Install-EsLint -Environment ($UseReact ? 'ViteReact' : 'Vite') -WhatIf $false
-        Install-Vitest -WhatIf $false
-        Install-Oxfmt -UseTailwindCss -WhatIf $false
-        Install-TailwindCss -IsVite -WhatIf $false
-        Initialize-VsCodeSetting -Environment 'Frontend' -WhatIf $false
+        Install-TypeScript -Environment ($UseReact ? 'ViteReact' : 'Vite')
+        Install-EsLint -Environment ($UseReact ? 'ViteReact' : 'Vite')
+        Install-Vitest
+        Install-Oxfmt -UseTailwindCss
+        Install-TailwindCss -IsVite
+        Initialize-VsCodeSetting -Environment 'Frontend'
         Add-NpmScript -NameToScript @{
             'dev'     = 'vite --open'
             'preview' = 'vite preview --open'
-        } -WhatIf $false
+        }
         if ($DeployToGitHubPages) {
             [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
             [string]$workflowYmlName = 'pnpm-vite.yml'

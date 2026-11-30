@@ -95,7 +95,7 @@ function Install-EsLint {
         pnpm add -D @devDependencies
         Add-NpmScript -NameToScript @{
             'lint' = 'eslint . --cache'
-        } -WhatIf $false
+        }
         Join-Path -Path $PSScriptRoot -ChildPath $eslintConfigTemplates[$Environment] |
         Copy-Item -Destination $eslintConfigMjsFullName -Force
     }

@@ -89,10 +89,10 @@ function Initialize-VsCodeSetting {
     if ($PSCmdlet.ShouldProcess($vscodeDirectoryFullName, 'Initialize VS Code settings')) {
         $null = New-Item -Path $vscodeDirectoryFullName -ItemType 'Directory' -Force
         if ($null -ne $settings) {
-            Export-Json -LiteralPath $settingsJsonFullName -Hashtable $settings -WhatIf $false
+            Export-Json -LiteralPath $settingsJsonFullName -Hashtable $settings
         }
         if ($null -ne $extensions) {
-            Export-Json -LiteralPath $extensionsJsonFullName -Hashtable $extensions -WhatIf $false
+            Export-Json -LiteralPath $extensionsJsonFullName -Hashtable $extensions
         }
     }
 }

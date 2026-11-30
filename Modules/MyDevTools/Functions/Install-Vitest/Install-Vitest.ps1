@@ -20,7 +20,7 @@ function Install-Vitest {
         Add-NpmScript -NameToScript @{
             'test'     = 'vitest'
             'coverage' = 'vitest run --coverage'
-        } -WhatIf $false
+        }
         pnpm add -D @devDependencies
     }
 }

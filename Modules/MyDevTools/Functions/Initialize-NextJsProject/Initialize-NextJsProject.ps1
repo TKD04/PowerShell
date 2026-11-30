@@ -84,12 +84,12 @@ function Initialize-NextJsProject {
         foreach ($key in $strictCompilerOptions.Keys) {
             $tsConfig['compilerOptions'][$key] = $strictCompilerOptions[$key]
         }
-        Export-Json -LiteralPath $tsConfigJsonFullName -Hashtable $tsConfig -WhatIf $false
+        Export-Json -LiteralPath $tsConfigJsonFullName -Hashtable $tsConfig
 
-        Install-EsLint -Environment 'Next' -WhatIf $false
-        Install-Oxfmt -UseTailwindCss -WhatIf $false
-        Install-Vitest -WhatIf $false -WhatIf $false
-        Initialize-VsCodeSetting -Environment 'Frontend' -WhatIf $false
+        Install-EsLint -Environment 'Next'
+        Install-Oxfmt -UseTailwindCss
+        Install-Vitest
+        Initialize-VsCodeSetting -Environment 'Frontend'
         if ($DeployToGitHubPages) {
             [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
             [string]$workflowYmlName = 'pnpm-nextjs.yml'
@@ -104,7 +104,7 @@ function Initialize-NextJsProject {
                 Copy-Item -Destination $workflowYmlFullName -Force
             }
             # Remove the preview script because GitHub Pages only serves static exports.
-            Remove-NpmScript -ScriptName 'preview' -WhatIf $false
+            Remove-NpmScript -ScriptName 'preview'
         }
 
         git add .
