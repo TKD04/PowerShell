@@ -19,6 +19,7 @@ This function was created to handle some edge cases of Test-Path:
 function Test-StrictPath {
     [OutputType([System.Boolean])]
     param (
+        [Parameter(ValueFromPipeline)]
         [AllowEmptyString()]
         [string]$LiteralPath,
         [ValidateSet('Any', 'Container', 'Leaf')]

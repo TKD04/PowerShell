@@ -11,9 +11,8 @@ function Remove-GitRepository {
     [OutputType([System.Void])]
     param()
 
-    [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
-
-    Remove-DirectoryFast -Directory $gitDirectoryFullName
+    Join-Path -Path $PWD.ProviderPath -ChildPath '.git' |
+    Remove-DirectoryFast
 }
 
 Set-Alias -Name 'rmgh' -Value 'Remove-GitRepository'
@@ -22,9 +21,8 @@ function Remove-NodeModule {
     [OutputType([System.Void])]
     param()
 
-    [string]$nodeModulesDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'node_modules'
-
-    Remove-DirectoryFast -Directory $nodeModulesDirectoryFullName
+    Join-Path -Path $PWD.ProviderPath -ChildPath 'node_modules' |
+    Remove-DirectoryFast
 }
 
 New-Alias -Name 'rmnode' -Value 'Remove-NodeModule'

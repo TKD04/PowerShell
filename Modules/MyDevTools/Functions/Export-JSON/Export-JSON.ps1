@@ -15,7 +15,7 @@ function Export-Json {
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([System.Void])]
     param (
-        [Parameter(Mandatory)]
+        [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNullOrWhiteSpace()]
         [ValidateScript({
                 if (-not (Test-Path -LiteralPath $_ -IsValid)) {

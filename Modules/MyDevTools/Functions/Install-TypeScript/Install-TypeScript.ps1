@@ -122,6 +122,7 @@ function Install-TypeScript {
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript')) {
         pnpm add -D @devDependencies
-        Export-Json -LiteralPath (Join-Path -Path $PWD.ProviderPath -ChildPath $tsConfigJsonName) -Hashtable $tsConfig
+        Join-Path -Path $PWD.ProviderPath -ChildPath $tsConfigJsonName |
+        Export-Json -Hashtable $tsConfig
     }
 }

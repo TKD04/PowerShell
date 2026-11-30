@@ -9,7 +9,7 @@ Specifies the name of the command to test.
 function Test-CommandExists {
     [OutputType([System.Boolean])]
     param (
-        [Parameter(Mandatory)]
+        [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNullOrWhiteSpace()]
         [string]$Command
     )

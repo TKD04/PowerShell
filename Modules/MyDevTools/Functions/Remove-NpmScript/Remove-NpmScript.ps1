@@ -9,7 +9,7 @@ function Remove-NpmScript {
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([System.Void])]
     param (
-        [Parameter(Mandatory)]
+        [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNullOrWhiteSpace()]
         [string]$ScriptName
     )

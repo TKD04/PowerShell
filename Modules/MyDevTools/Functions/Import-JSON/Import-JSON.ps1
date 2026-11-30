@@ -8,7 +8,7 @@ Specifies the path to the JSON file to import.
 function Import-Json {
     [OutputType([hashtable])]
     param (
-        [Parameter(Mandatory)]
+        [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNullOrWhiteSpace()]
         [ValidateScript({
                 if (-not (Test-StrictPath -LiteralPath $_)) {
