@@ -86,7 +86,7 @@ function Initialize-ViteProject {
         [string]$workflowYmlName = 'pnpm-vite.yml'
         [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
-        if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
+        if (Test-StrictPath -LiteralPath $workflowYmlFullName -PathType 'Leaf') {
             Write-Warning -Message 'The workflow file is already in place (skip).'
         }
         else {
