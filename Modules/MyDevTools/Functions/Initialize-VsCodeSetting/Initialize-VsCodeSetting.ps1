@@ -37,10 +37,10 @@ function Initialize-VsCodeSetting {
     [hashtable]$extensions = $null
 
     if (Test-StrictPath -LiteralPath $settingsJsonFullName -PathType 'Leaf') {
-        throw 'VS Code settings is already in place.'
+        throw 'VS Code settings are already in place.'
     }
     if (Test-StrictPath -LiteralPath $extensionsJsonFullName -PathType 'Leaf') {
-        throw 'VS Code recommended extensions is already in place.'
+        throw 'VS Code recommended extensions are already in place.'
     }
 
     switch ($Environment) {
