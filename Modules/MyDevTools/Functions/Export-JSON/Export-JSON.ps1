@@ -35,7 +35,18 @@ function Export-Json {
     )
     process {
         [string]$exportJsonFullName = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LiteralPath)
+        [string]$parentDirectoryFullName = [System.IO.Path]::GetDirectoryName($exportJsonFullName)
 
+        if ($parentDirectoryFullName -eq '') {
+            throw "Failed to resolve parent directory for '$($exportJsonFullName)'"
+        }
+
+        if (-not (Test-StrictPath -LiteralPath $parentDirectoryFullName -PathType 'Container')) {
+            if ($PSCmdlet.ShouldProcess($parentDirectoryFullName, 'Create parent directory')) {
+                # Set-Content throws exception if a parent directory does not exist.
+                $null = New-Item -Path $parentDirectoryFullName -ItemType 'Directory' -Force
+            }
+        }
         if ($PSCmdlet.ShouldProcess($exportJsonFullName, 'Create JSON file')) {
             ConvertTo-Json -InputObject $Hashtable -Depth $Depth |
             Set-Content -LiteralPath $exportJsonFullName -Encoding 'utf8NoBOM'
