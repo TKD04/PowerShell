@@ -73,8 +73,7 @@ function Install-EsLint {
         'Next' {
             [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
             [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
-            [bool]$shouldRemoveNextJsLintConfig = $package.ContainsKey('scripts') -and
-            $package['scripts'].ContainsKey('lint')
+            [bool]$shouldRemoveNextJsLintConfig = $package.ContainsKey('scripts') -and $package['scripts'].ContainsKey('lint')
 
             if ($shouldRemoveNextJsLintConfig) {
                 if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Remove "eslint-config-next" package')) {
