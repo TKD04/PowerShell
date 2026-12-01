@@ -47,7 +47,7 @@ function Export-Json {
                 $null = New-Item -Path $parentDirectoryFullName -ItemType 'Directory' -Force
             }
         }
-        if ($PSCmdlet.ShouldProcess($exportJsonFullName, 'Create JSON file')) {
+        if ($PSCmdlet.ShouldProcess($exportJsonFullName, 'Create JSON file (overwrite if it exists)')) {
             ConvertTo-Json -InputObject $Hashtable -Depth $Depth |
             Set-Content -LiteralPath $exportJsonFullName -Encoding 'utf8NoBOM'
         }
