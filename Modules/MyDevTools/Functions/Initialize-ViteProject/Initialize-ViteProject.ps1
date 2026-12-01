@@ -40,50 +40,70 @@ function Initialize-ViteProject {
         }
     }
 
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Vite project')) {
-        Initialize-GitRepository -UseNode
+    Initialize-GitRepository -UseNode
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install npm packages using pnpm')) {
         pnpm install
-        # Add the "@/ -> ./src" alias and Tailwind @import to the Vite config and CSS.
-        if ($UseReact) {
+    }
+    # Add the "@/ -> ./src" alias and Tailwind @import to the Vite config and CSS.
+    if ($UseReact) {
+        [string]$viteConfigTsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'vite.config.ts'
+        [string]$indexCssFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'index.css'
+
+        if ($PSCmdlet.ShouldProcess($viteConfigTsFullName, 'Overwrite vite.config.ts configured for Tailwind CSS')) {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-react.config.ts' |
-            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'vite.config.ts') -Force
+            Copy-Item -Destination $viteConfigTsFullName -Force
+        }
+        if ($PSCmdlet.ShouldProcess($indexCssFullName, 'Overwrite index.css configured for Tailwind CSS')) {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-react-index.css' |
-            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'index.css') -Force
+            Copy-Item -Destination $indexCssFullName -Force
+        }
+    }
+    else {
+        [string]$viteConfigTsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'vite.config.ts'
+        [string]$styleCssFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'style.css'
+
+        if ($PSCmdlet.ShouldProcess($viteConfigTsFullName, 'Overwrite vite.config.ts configured for Tailwind CSS')) {
+            Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite.config.ts' |
+            Copy-Item -Destination $viteConfigTsFullName -Force
+        }
+        if ($PSCmdlet.ShouldProcess($styleCssFullName, 'Overwrite style.css configured for Tailwind CSS')) {
+            Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-style.css' |
+            Copy-Item -Destination $styleCssFullName -Force
+        }
+    }
+    Install-TypeScript -Environment ($UseReact ? 'ViteReact' : 'Vite')
+    Install-EsLint -Environment ($UseReact ? 'ViteReact' : 'Vite')
+    Install-Vitest
+    Install-Oxfmt -UseTailwindCss
+    Install-TailwindCss -IsVite
+    Initialize-VsCodeSetting -Environment 'Frontend'
+    Add-NpmScript -NameToScript @{
+        'dev'     = 'vite --open'
+        'preview' = 'vite preview --open'
+    }
+    if ($DeployToGitHubPages) {
+        [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
+        [string]$workflowYmlName = 'pnpm-vite.yml'
+        [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
+
+        if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
+            Write-Warning -Message 'The workflow file is already in place (skip).'
         }
         else {
-            Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite.config.ts' |
-            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'vite.config.ts') -Force
-            Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'vite-style.css' |
-            Copy-Item -Destination (Join-Path -Path $PWD.ProviderPath -ChildPath 'src' 'style.css') -Force
-        }
-        Install-TypeScript -Environment ($UseReact ? 'ViteReact' : 'Vite')
-        Install-EsLint -Environment ($UseReact ? 'ViteReact' : 'Vite')
-        Install-Vitest
-        Install-Oxfmt -UseTailwindCss
-        Install-TailwindCss -IsVite
-        Initialize-VsCodeSetting -Environment 'Frontend'
-        Add-NpmScript -NameToScript @{
-            'dev'     = 'vite --open'
-            'preview' = 'vite preview --open'
-        }
-        if ($DeployToGitHubPages) {
-            [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
-            [string]$workflowYmlName = 'pnpm-vite.yml'
-            [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
-
-            if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
-                Write-Warning -Message 'The workflow file is already in place (skip).'
-            }
-            else {
+            if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {
                 $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
+            }
+            if ($PSCmdlet.ShouldProcess($workflowYmlFullName, "Create '$($workflowYmlName)' file")) {
                 Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
                 Copy-Item -Destination $workflowYmlFullName -Force
             }
         }
+    }
 
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
         git add .
         git commit -m 'chore(scaffold): Vite project setup'
-
-        Write-Host -Object '✅ Setup complete: Vite project is now ready!' -ForegroundColor 'Green'
     }
+
+    Write-Host -Object '✅ Setup complete: Vite project is now ready!' -ForegroundColor 'Green'
 }

@@ -35,8 +35,10 @@ function Copy-DirectoryStructure {
         throw "The path '$($destDirectoryFullName)' is already in place."
     }
 
-    if ($PSCmdlet.ShouldProcess($destDirectoryFullName, 'Copy directory structure')) {
+    if ($PSCmdlet.ShouldProcess($destDirectoryFullName, 'Create destination directory')) {
         $null = New-Item -Path $destDirectoryFullName -ItemType 'Directory' -Force
+    }
+    if ($PSCmdlet.ShouldProcess($destDirectoryFullName, "Copy empty directory structure from $($targetDirectory.FullName)")) {
         # https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/xcopy#parameter
         $null = xcopy.exe /E /T $targetDirectory.FullName $destDirectoryFullName
     }

@@ -23,12 +23,17 @@ function Initialize-GitRepository {
         throw 'Git repository is already in place.'
     }
 
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Git repository')) {
+    if ($PSCmdlet.ShouldProcess($gitignoreFullName, "Create .gitignore from '$($templateGitignoreName)' (overwrite if it exists)")) {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', $templateGitignoreName |
         Copy-Item -Destination $gitignoreFullName -Force
+    }
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Git repository')) {
         git init
         git add $gitignoreFullName
+    }
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create initial commit')) {
         git commit -m 'chore: initial commit'
+
     }
 }
 

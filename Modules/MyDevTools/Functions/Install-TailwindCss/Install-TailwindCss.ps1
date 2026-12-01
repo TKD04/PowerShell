@@ -20,26 +20,32 @@ function Install-TailwindCss {
         'tailwindcss'
     )
 
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Tailwind CSS')) {
-        if ($IsVite) {
-            $devDependencies += '@tailwindcss/vite'
-        }
-        else {
-            [string]$srcDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'src'
-            [string]$postCssConfigFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'postcss.config.mjs'
-            [string]$cssFullName = Join-Path -Path $srcDirectoryFullName -ChildPath 'style.css'
+    if ($IsVite) {
+        $devDependencies += '@tailwindcss/vite'
+    }
+    else {
+        [string]$srcDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'src'
+        [string]$postCssConfigFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'postcss.config.mjs'
+        [string]$cssFullName = Join-Path -Path $srcDirectoryFullName -ChildPath 'style.css'
 
-            $devDependencies += @(
-                '@tailwindcss/postcss'
-                'postcss'
-                'postcss-load-config'
-            )
+        $devDependencies += @(
+            '@tailwindcss/postcss'
+            'postcss'
+            'postcss-load-config'
+        )
+        if ($PSCmdlet.ShouldProcess($srcDirectoryFullName, 'Create src directory for style.css')) {
             $null = New-Item -Path $srcDirectoryFullName -ItemType 'Directory' -Force
+        }
+        if ($PSCmdlet.ShouldProcess($postCssConfigFullName, 'Create postcss.config.mjs for Tailwind CSS')) {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'postcss.config.mjs' |
             Copy-Item -Destination $postCssConfigFullName -Force
+        }
+        if ($PSCmdlet.ShouldProcess($cssFullName, 'Create style.css for Tailwind CSS')) {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'style.css' |
             Copy-Item -Destination $cssFullName -Force
         }
+    }
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Tailwind CSS packages using pnpm')) {
         pnpm add -D @devDependencies
     }
 }

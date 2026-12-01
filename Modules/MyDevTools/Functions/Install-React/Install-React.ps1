@@ -20,9 +20,8 @@ function Install-React {
         '@types/react-dom'
     )
 
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install React')) {
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install React packages using pnpm')) {
         pnpm add @dependencies
         pnpm add -D @devDependencies
-
     }
 }

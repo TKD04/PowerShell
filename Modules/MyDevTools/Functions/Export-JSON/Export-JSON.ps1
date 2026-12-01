@@ -36,7 +36,7 @@ function Export-Json {
 
     [string]$exportJsonFullName = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LiteralPath)
 
-    if ($PSCmdlet.ShouldProcess($exportJsonFullName, 'Export json file')) {
+    if ($PSCmdlet.ShouldProcess($exportJsonFullName, 'Create JSON file')) {
         ConvertTo-Json -InputObject $Hashtable -Depth $Depth |
         Set-Content -LiteralPath $exportJsonFullName
     }

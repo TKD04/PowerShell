@@ -15,6 +15,7 @@ function Initialize-NextJsProject {
     )
 
     [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
+    [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
     [string]$pnpmLockYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-lock.yaml'
 
     if (-not (Test-CommandExists -Command 'git')) {
@@ -59,57 +60,72 @@ function Initialize-NextJsProject {
         'tsBuildInfoFile'                    = './node_modules/.tmp/tsconfig.tsbuildinfo'
     }
 
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Next.js project')) {
-        <# .gitignore #>
-        # Replace the gitignore created by "create-next-app" with a custom gitignore
-        # that combines rules for Windows, macOS, Linux, Node, and Next.js.
-        [string]$gitIgnoreFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.gitignore'
-        Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'OS_Node_Nextjs.gitignore' |
+    <# .gitignore #>
+    # Replace the gitignore created by "create-next-app" with a custom gitignore
+    # that combines rules for Windows, macOS, Linux, Node, and Next.js.
+    [string]$gitIgnoreFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.gitignore'
+    [string]$gitIgnoreTemplateName = 'OS_Node_Nextjs.gitignore'
+    if ($PSCmdlet.ShouldProcess($gitIgnoreFullName, "Overwrite Next.js .gitignore from '$($gitIgnoreTemplateName)' (broader rules)")) {
+        Join-Path -Path $PSScriptRoot -ChildPath 'templates', $gitIgnoreTemplateName |
         Copy-Item -Destination $gitIgnoreFullName -Force
+    }
 
-        <# pnpm-workspace.yaml #>
-        # Add pnpm-workspace.yaml to allow required packages to run build scripts.
-        [string]$pnpmWorkspaceYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-workspace.yaml'
+    <# pnpm-workspace.yaml #>
+    # Add pnpm-workspace.yaml to allow required packages to run build scripts.
+    [string]$pnpmWorkspaceYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-workspace.yaml'
+    if ($PSCmdlet.ShouldProcess($pnpmWorkspaceYamlFullName, 'Create pnpm-workspace.yaml')) {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'pnpm-workspace.yaml' |
         Copy-Item -Destination $pnpmWorkspaceYamlFullName -Force
+    }
 
-        <# globals.d.ts #>
-        # Add globals.d.ts so layout.tsx can import "./global.css" without TypeScript errors.
-        [string]$globalsDTsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'globals.d.ts'
+    <# globals.d.ts #>
+    # Add globals.d.ts so layout.tsx can import "./global.css" without TypeScript errors.
+    [string]$globalsDTsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'globals.d.ts'
+    if ($PSCmdlet.ShouldProcess($globalsDTsFullName, 'Create globals.d.ts')) {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'globals.d.ts' |
         Copy-Item -Destination $globalsDTsFullName -Force
+    }
 
-        <# tsconfig.json #>
-        $tsConfig['compilerOptions'] ??= @{}
-        foreach ($key in $strictCompilerOptions.Keys) {
-            $tsConfig['compilerOptions'][$key] = $strictCompilerOptions[$key]
-        }
+    <# tsconfig.json #>
+    $tsConfig['compilerOptions'] ??= @{}
+    foreach ($key in $strictCompilerOptions.Keys) {
+        $tsConfig['compilerOptions'][$key] = $strictCompilerOptions[$key]
+    }
+    if ($PSCmdlet.ShouldProcess($tsConfigJsonFullName, 'Add stricter compiler options to tsconfig.json')) {
         Export-Json -LiteralPath $tsConfigJsonFullName -Hashtable $tsConfig
+    }
 
-        Install-EsLint -Environment 'Next'
-        Install-Oxfmt -UseTailwindCss
-        Install-Vitest
-        Initialize-VsCodeSetting -Environment 'Frontend'
-        if ($DeployToGitHubPages) {
-            [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
-            [string]$workflowYmlName = 'pnpm-nextjs.yml'
-            [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
+    Install-EsLint -Environment 'Next'
+    Install-Oxfmt -UseTailwindCss
+    Install-Vitest
+    Initialize-VsCodeSetting -Environment 'Frontend'
+    if ($DeployToGitHubPages) {
+        [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
+        [string]$workflowYmlName = 'pnpm-nextjs.yml'
+        [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
-            if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
-                Write-Warning -Message 'The workflow file is already in place (skip).'
-            }
-            else {
+        if (Test-Path -Path $workflowYmlFullName -PathType 'Leaf') {
+            Write-Warning -Message 'The workflow file is already in place (skip).'
+        }
+        else {
+            if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {
                 $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
+            }
+            if ($PSCmdlet.ShouldProcess($workflowYmlFullName, "Create '$($workflowYmlName)'")) {
                 Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
                 Copy-Item -Destination $workflowYmlFullName -Force
             }
-            # Remove the preview script because GitHub Pages only serves static exports.
+        }
+        # Remove the preview script because GitHub Pages only serves static exports.
+        if ($PSCmdlet.ShouldProcess($packageJsonFullName, "Remove 'preview' script from package.json")) {
             Remove-NpmScript -ScriptName 'preview'
         }
+    }
 
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
         git add .
         git commit -m 'chore(scaffold): Next.js setup enhancements'
-
-        Write-Host -Object '✅ Setup complete: Next.js project is now ready!' -ForegroundColor 'Green'
     }
+
+    Write-Host -Object '✅ Setup complete: Next.js project is now ready!' -ForegroundColor 'Green'
 }

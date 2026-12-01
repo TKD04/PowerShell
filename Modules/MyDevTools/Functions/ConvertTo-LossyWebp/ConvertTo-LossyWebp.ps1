@@ -76,14 +76,14 @@ function ConvertTo-LossyWebP {
 
     Enable-SleepPrevention
     try {
-        if ($PSCmdlet.ShouldProcess($destDirectoryFullName, 'Create Directory')) {
+        if ($PSCmdlet.ShouldProcess($destDirectoryFullName, 'Create destination directory')) {
             $null = New-Item -Path $destDirectoryFullName -ItemType 'Directory' -Force
         }
         Get-ChildItem -LiteralPath $LiteralPath -File -Filter $FileFilter |
         ForEach-Object {
             [string]$webpImageFullName = Join-Path -Path $destDirectoryFullName -ChildPath ($_.BaseName + '.webp')
 
-            if ($PSCmdlet.ShouldProcess($webpImageFullName, 'Convert to WebP')) {
+            if ($PSCmdlet.ShouldProcess($webpImageFullName, 'Create converted WebP file')) {
                 &'cwebp' $webpOptions '-o' $webpImageFullName -- $_.FullName
             }
         }

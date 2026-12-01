@@ -29,9 +29,13 @@ function Initialize-PnpmProject {
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize pnpm project')) {
         corepack prepare pnpm@latest --activate
         pnpm init
-        [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
-        $package['private'] = $true
+    }
+    [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
+    $package['private'] = $true
+    if ($PSCmdlet.ShouldProcess($packageJsonFullName, 'Set "private": true in package.json')) {
         Export-Json -LiteralPath $packageJsonFullName -Hashtable $package
+    }
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
         git add .
         git commit -m 'chore: init pnpm project'
     }

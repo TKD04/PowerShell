@@ -112,8 +112,10 @@ function Install-TypeScript {
     foreach ($key in $compilerOptionsTemplates[$Environment].Keys) {
         $tsConfig['compilerOptions'][$key] = $compilerOptionsTemplates[$Environment][$key]
     }
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript')) {
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript packages using pnpm')) {
         pnpm add -D @devDependencies
+    }
+    if ($PSCmdlet.ShouldProcess($tsConfigJsonName, "Create $($tsConfigJsonName) (overwrite if it exists)")) {
         Join-Path -Path $PWD.ProviderPath -ChildPath $tsConfigJsonName |
         Export-Json -Hashtable $tsConfig
     }

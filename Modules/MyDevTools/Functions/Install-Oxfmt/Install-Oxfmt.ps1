@@ -22,12 +22,14 @@ function Install-Oxfmt {
         'oxfmt'
     )
 
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Oxfmt')) {
+    Add-NpmScript -NameToScript @{
+        'format' = 'oxfmt'
+    }
+    if ($PSCmdlet.ShouldProcess($oxfmtrcFullName, 'Create .oxfmtrc.json')) {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', $templateOxfmtrcName |
         Copy-Item -Destination $oxfmtrcFullName -Force
-        Add-NpmScript -NameToScript @{
-            'format' = 'oxfmt'
-        }
+    }
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install oxfmt package using pnpm')) {
         pnpm add -D @devDependencies
     }
 }
