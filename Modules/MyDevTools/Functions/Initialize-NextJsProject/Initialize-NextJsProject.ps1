@@ -104,17 +104,12 @@ function Initialize-NextJsProject {
         [string]$workflowYmlName = 'pnpm-nextjs.yml'
         [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
-        if (Test-StrictPath -LiteralPath $workflowYmlFullName -PathType 'Leaf') {
-            Write-Warning -Message 'The workflow file is already in place (skip).'
+        if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {
+            $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
         }
-        else {
-            if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {
-                $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
-            }
-            if ($PSCmdlet.ShouldProcess($workflowYmlFullName, "Create '$($workflowYmlName)'")) {
-                Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
-                Copy-Item -Destination $workflowYmlFullName -Force
-            }
+        if ($PSCmdlet.ShouldProcess($workflowYmlFullName, "Create '$($workflowYmlName)' (overwrite if it exists)")) {
+            Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
+            Copy-Item -Destination $workflowYmlFullName -Force
         }
         # Remove the preview script because GitHub Pages only serves static exports.
         if ($PSCmdlet.ShouldProcess($packageJsonFullName, "Remove 'preview' script from package.json")) {

@@ -86,17 +86,12 @@ function Initialize-ViteProject {
         [string]$workflowYmlName = 'pnpm-vite.yml'
         [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
-        if (Test-StrictPath -LiteralPath $workflowYmlFullName -PathType 'Leaf') {
-            Write-Warning -Message 'The workflow file is already in place (skip).'
+        if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {
+            $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
         }
-        else {
-            if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {
-                $null = New-Item -Path $workflowsDirectoryFullName -ItemType 'Directory' -Force
-            }
-            if ($PSCmdlet.ShouldProcess($workflowYmlFullName, "Create '$($workflowYmlName)' file")) {
-                Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
-                Copy-Item -Destination $workflowYmlFullName -Force
-            }
+        if ($PSCmdlet.ShouldProcess($workflowYmlFullName, "Create '$($workflowYmlName)' file (overwrite if it exists)")) {
+            Join-Path -Path $PSScriptRoot -ChildPath 'templates', $workflowYmlName |
+            Copy-Item -Destination $workflowYmlFullName -Force
         }
     }
 
