@@ -26,7 +26,7 @@ function Install-TailwindCss {
     else {
         [string]$srcDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'src'
         [string]$postCssConfigFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'postcss.config.mjs'
-        [string]$cssFullName = Join-Path -Path $srcDirectoryFullName -ChildPath 'style.css'
+        [string]$styleCssFullName = Join-Path -Path $srcDirectoryFullName -ChildPath 'style.css'
 
         $devDependencies += @(
             '@tailwindcss/postcss'
@@ -40,9 +40,9 @@ function Install-TailwindCss {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'postcss.config.mjs' |
             Copy-Item -Destination $postCssConfigFullName -Force
         }
-        if ($PSCmdlet.ShouldProcess($cssFullName, 'Create style.css for Tailwind CSS')) {
+        if ($PSCmdlet.ShouldProcess($styleCssFullName, 'Create style.css for Tailwind CSS')) {
             Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'style.css' |
-            Copy-Item -Destination $cssFullName -Force
+            Copy-Item -Destination $styleCssFullName -Force
         }
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Tailwind CSS packages using pnpm')) {
