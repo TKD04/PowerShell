@@ -101,7 +101,7 @@ function Install-EsLint {
         'lint' = 'eslint . --cache'
     }
     if ($PSCmdlet.ShouldProcess($eslintConfigMjsFullName, "Create eslint.config.mjs from '$($eslintConfigTemplates[$Environment])'")) {
-        Join-Path -Path $PSScriptRoot -ChildPath $eslintConfigTemplates[$Environment] |
+        Join-Path -Path $PSScriptRoot -ChildPath 'templates', $eslintConfigTemplates[$Environment] |
         Copy-Item -Destination $eslintConfigMjsFullName -Force
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install ESLint packages using pnpm')) {
