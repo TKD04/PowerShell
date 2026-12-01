@@ -25,6 +25,7 @@ function Test-StrictPath {
         [ValidateSet('Any', 'Container', 'Leaf')]
         [string]$PathType = 'Any'
     )
-
-    -not $LiteralPath.EndsWith(' ') -and (Test-Path -LiteralPath $LiteralPath -PathType $PathType)
+    process {
+        -not $LiteralPath.EndsWith(' ') -and (Test-Path -LiteralPath $LiteralPath -PathType $PathType)
+    }
 }

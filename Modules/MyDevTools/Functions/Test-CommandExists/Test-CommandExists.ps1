@@ -13,19 +13,20 @@ function Test-CommandExists {
         [ValidateNotNullOrWhiteSpace()]
         [string]$Command
     )
+    process {
+        [System.Management.Automation.ActionPreference]$oldErrorActionPreference = $ErrorActionPreference
 
-    [System.Management.Automation.ActionPreference]$oldErrorActionPreference = $ErrorActionPreference
-
-    $ErrorActionPreference = 'Stop'
-    try {
-        if (Get-Command -Name $Command) {
-            $true
+        $ErrorActionPreference = 'Stop'
+        try {
+            if (Get-Command -Name $Command) {
+                $true
+            }
         }
-    }
-    catch {
-        $false
-    }
-    finally {
-        $ErrorActionPreference = $oldErrorActionPreference
+        catch {
+            $false
+        }
+        finally {
+            $ErrorActionPreference = $oldErrorActionPreference
+        }
     }
 }

@@ -25,7 +25,8 @@ function Import-Json {
             })]
         [string]$LiteralPath
     )
-
-    Get-Content -LiteralPath $LiteralPath -Raw |
-    ConvertFrom-Json -AsHashtable
+    process {
+        Get-Content -LiteralPath $LiteralPath -Raw |
+        ConvertFrom-Json -AsHashtable
+    }
 }
