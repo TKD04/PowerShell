@@ -38,6 +38,6 @@ function Export-Json {
 
     if ($PSCmdlet.ShouldProcess($exportJsonFullName, 'Create JSON file')) {
         ConvertTo-Json -InputObject $Hashtable -Depth $Depth |
-        Set-Content -LiteralPath $exportJsonFullName
+        Set-Content -LiteralPath $exportJsonFullName -Encoding 'utf8NoBOM'
     }
 }
