@@ -89,14 +89,10 @@ function Initialize-VsCodeSetting {
     if ($PSCmdlet.ShouldProcess($vscodeDirectoryFullName, 'Create .vscode directory')) {
         $null = New-Item -Path $vscodeDirectoryFullName -ItemType 'Directory' -Force
     }
-    if ($null -ne $settings) {
-        if ($PSCmdlet.ShouldProcess($settingsJsonFullName, 'Create .vscode/settings.json')) {
-            Export-Json -LiteralPath $settingsJsonFullName -Hashtable $settings
-        }
+    if ($PSCmdlet.ShouldProcess($settingsJsonFullName, 'Create .vscode/settings.json')) {
+        Export-Json -LiteralPath $settingsJsonFullName -Hashtable $settings
     }
-    if ($null -ne $extensions) {
-        if ($PSCmdlet.ShouldProcess($extensionsJsonFullName, 'Create .vscode/extensions.json')) {
-            Export-Json -LiteralPath $extensionsJsonFullName -Hashtable $extensions
-        }
+    if ($PSCmdlet.ShouldProcess($extensionsJsonFullName, 'Create .vscode/extensions.json')) {
+        Export-Json -LiteralPath $extensionsJsonFullName -Hashtable $extensions
     }
 }
