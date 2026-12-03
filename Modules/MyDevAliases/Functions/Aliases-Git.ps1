@@ -96,12 +96,12 @@ function Get-GitBranchAll {
 New-Alias -Name 'braa' -Value 'Get-GitBranchAll'
 
 function Switch-GitBranch {
-    git checkout @args
+    git switch @args
 }
 New-Alias -Name 'che' -Value 'Switch-GitBranch'
 
 function New-GitBranch {
-    git checkout -b @args
+    git switch -c @args
 }
 
 New-Alias -Name 'cheb' -Value 'New-GitBranch'
