@@ -10,7 +10,8 @@ function Export-ChocolateyPackageList {
         throw 'The command "choco" does not exist.'
     }
 
-    [string]$exportTextFullName = Join-Path -Path $PWD.ProviderPath -ChildPath ((Get-Date -Format 'yyyy-MM-dd') + '_choco-list.txt')
+    [string]$exportTextName = (Get-Date -Format 'yyyy-MM-dd') + '_choco-list.txt'
+    [string]$exportTextFullName = Join-Path -Path $PWD.ProviderPath -ChildPath $exportTextName
 
     if (Test-StrictPath -LiteralPath $exportTextFullName) {
         throw "The path '$($exportTextFullName)' is already in place."
