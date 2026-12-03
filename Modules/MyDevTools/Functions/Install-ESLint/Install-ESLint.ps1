@@ -72,6 +72,11 @@ function Install-EsLint {
         }
         'Next' {
             [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
+
+            if (-not(Test-StrictPath -LiteralPath $packageJsonFullName -PathType)) {
+                throw "The path '$($packageJsonFullName)' does not exist."
+            }
+
             [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
             [bool]$shouldRemoveNextJsLintConfig = $package.ContainsKey('scripts') -and $package['scripts'].ContainsKey('lint')
 

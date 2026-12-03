@@ -22,13 +22,16 @@ function Initialize-PnpmProject {
     if (-not (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container')) {
         throw 'Git repository must be initialized.'
     }
-    if (Test-StrictPath -LiteralPath $packageJsonFullName) {
-        throw 'Project already initialized.'
+    if (Test-StrictPath -LiteralPath $packageJsonFullName -PathType 'Leaf') {
+        throw "The path '$($packageJsonFullName)' is already in place."
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize pnpm project')) {
         corepack prepare pnpm@latest --activate
         pnpm init
+    }
+    if (-not (Test-StrictPath -LiteralPath $packageJsonFullName -PathType 'Leaf')) {
+        throw "The path '$($packageJsonFullName)' does not exist."
     }
     [hashtable]$package = Import-Json -LiteralPath $packageJsonFullName
     $package['private'] = $true

@@ -17,6 +17,7 @@ function Initialize-NextJsProject {
     [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
     [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
     [string]$pnpmLockYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-lock.yaml'
+    [string]$tsConfigJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'tsconfig.json'
 
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
@@ -24,17 +25,22 @@ function Initialize-NextJsProject {
     if (-not (Test-CommandExists -Command 'pnpm')) {
         throw 'The command "pnpm" does not exist.'
     }
-    if (-not (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container')) {
-        throw 'Git repository must be initialized.'
-    }
-    if (-not (Test-StrictPath -LiteralPath $pnpmLockYamlFullName -PathType 'Leaf')) {
-        throw "The path $($pnpmLockYamlFullName) does not exist."
-    }
     if (-not (Test-GitClean)) {
         throw 'Git working tree or staging area must not contain any uncommitted changes.'
     }
+    if (-not (Test-StrictPath -LiteralPath $gitDirectoryFullName -PathType 'Container')) {
+        throw 'Git repository must be initialized.'
+    }
+    if (-not(Test-StrictPath -LiteralPath $packageJsonFullName -PathType 'Leaf')) {
+        throw "The path '$($packageJsonFullName)' does not exist."
+    }
+    if (-not (Test-StrictPath -LiteralPath $pnpmLockYamlFullName -PathType 'Leaf')) {
+        throw "The path '$($pnpmLockYamlFullName)' does not exist."
+    }
+    if (-not (Test-StrictPath -LiteralPath $tsConfigJsonFullName -PathType 'Leaf')) {
+        throw "The path '$($tsConfigJsonFullName)' does not exist."
+    }
 
-    [string]$tsConfigJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'tsconfig.json'
     [hashtable]$tsConfig = Import-Json -LiteralPath $tsConfigJsonFullName
     [hashtable]$strictCompilerOptions = @{
         <# Type Checking #>
