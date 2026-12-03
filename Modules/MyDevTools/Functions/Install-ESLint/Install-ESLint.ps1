@@ -52,7 +52,7 @@ function Install-EsLint {
         'eslint-config-airbnb-extended@^3'
     )
 
-    if ($Environment -cmatch 'React$|^Next$') {
+    if ($Environment -in 'ViteReact', 'Next') {
         $devDependencies += @(
             'eslint-plugin-react-hooks'
             'eslint-plugin-react-refresh'
