@@ -155,12 +155,18 @@ function Remove-GitStash {
 New-Alias -Name 'drop' -Value 'Remove-GitStash'
 
 function Clear-GitUntracked {
+    [CmdletBinding(ConfirmImpact = 'High')]
+    param()
+
     git clean -df
 }
 
 New-Alias -Name 'cl' -Value 'Clear-GitUntracked'
 
 function Clear-GitUntrackedX {
+    [CmdletBinding(ConfirmImpact = 'High')]
+    param()
+
     # Removes all untracked files, including those in gitignore.
     git clean -xdf
 }
