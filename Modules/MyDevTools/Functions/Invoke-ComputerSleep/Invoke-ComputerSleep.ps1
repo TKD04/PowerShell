@@ -18,10 +18,24 @@ function Invoke-ComputerSleep {
     if (-not $IsWindows) {
         throw 'This function is supported only on Windows.'
     }
-    if ($Minutes -gt 0) {
-        Start-Sleep -Seconds ($Minutes * 60)
-    }
 
-    Add-Type -AssemblyName System.Windows.Forms
-    [System.Windows.Forms.Application]::SetSuspendState([System.Windows.Forms.PowerState]::Suspend, $false, $false)
+    [bool]$isSleepPreventionEnabled = $false
+
+    try {
+        if ($Minutes -gt 0) {
+            Enable-SleepPrevention
+            $isSleepPreventionEnabled = $true
+            Start-Sleep -Seconds ($Minutes * 60)
+            Disable-SleepPrevention
+            $isSleepPreventionEnabled = $false
+        }
+
+        Add-Type -AssemblyName System.Windows.Forms
+        [System.Windows.Forms.Application]::SetSuspendState([System.Windows.Forms.PowerState]::Suspend, $false, $false)
+    }
+    finally {
+        if ($isSleepPreventionEnabled) {
+            Disable-SleepPrevention
+        }
+    }
 }
