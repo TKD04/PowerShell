@@ -82,7 +82,7 @@ function Install-EsLint {
 
             if ($shouldRemoveNextJsLintConfig) {
                 if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Remove "eslint-config-next" package')) {
-                    pnpm rm 'eslint-config-next'
+                    &'pnpm' 'rm' 'eslint-config-next'
                 }
             }
         }
@@ -109,6 +109,6 @@ function Install-EsLint {
         Copy-Item -Destination $eslintConfigMjsFullName -Force
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install ESLint packages using pnpm')) {
-        pnpm add -D @devDependencies
+        &'pnpm' 'add' '-D' @devDependencies
     }
 }

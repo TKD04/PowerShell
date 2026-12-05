@@ -30,6 +30,6 @@ function Install-Oxfmt {
         Copy-Item -Destination $oxfmtrcFullName -Force
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install oxfmt package using pnpm')) {
-        pnpm add -D @devDependencies
+        &'pnpm' 'add' '-D' @devDependencies
     }
 }

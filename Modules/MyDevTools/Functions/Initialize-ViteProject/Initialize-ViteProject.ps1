@@ -42,7 +42,7 @@ function Initialize-ViteProject {
 
     Initialize-GitRepository -UseNode
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install npm packages using pnpm')) {
-        pnpm install
+        &'pnpm' 'install'
     }
     # Add the "@/ -> ./src" alias and Tailwind @import to the Vite config and CSS.
     if ($UseReact) {
@@ -96,8 +96,8 @@ function Initialize-ViteProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        git add .
-        git commit -m 'chore(scaffold): Vite project setup'
+        &'git' 'add' '.'
+        &'git' 'commit' '-m' 'chore(scaffold): Vite project setup'
     }
 
     Write-Host -Object '✅ Setup complete: Vite project is now ready!' -ForegroundColor 'Green'

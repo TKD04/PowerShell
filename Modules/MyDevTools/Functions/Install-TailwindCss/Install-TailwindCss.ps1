@@ -46,6 +46,6 @@ function Install-TailwindCss {
         }
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Tailwind CSS packages using pnpm')) {
-        pnpm add -D @devDependencies
+        &'pnpm' 'add' '-D' @devDependencies
     }
 }

@@ -21,6 +21,6 @@ function Install-Vitest {
         'coverage' = 'vitest run --coverage'
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Vitest packages')) {
-        pnpm add -D @devDependencies
+        &'pnpm' 'add' '-D' @devDependencies
     }
 }

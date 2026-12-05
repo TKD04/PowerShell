@@ -8,8 +8,8 @@ function New-PnpmViteProject {
         throw 'The command "pnpm" was not found.'
     }
 
-    corepack prepare pnpm@latest --activate
-    pnpm create vite@latest
+    &'corepack' 'prepare' 'pnpm@latest' '--activate'
+    &'pnpm' 'create' 'vite@latest'
 }
 
 New-Alias -Name 'pnvite' -Value 'New-PnpmViteProject'
@@ -22,8 +22,8 @@ function New-PnpmNextJsProject {
         throw 'The command "pnpm" was not found.'
     }
 
-    corepack prepare pnpm@latest --activate
-    pnpm dlx create-next-app@latest --use-pnpm
+    &'corepack' 'prepare' 'pnpm@latest' '--activate'
+    &'pnpm' 'dlx' 'create-next-app@latest' '--use-pnpm'
 }
 
 New-Alias -Name 'pnnext' -Value 'New-PnpmNextJsProject'
@@ -33,7 +33,7 @@ function Start-PnpmServe {
         throw 'The command "pnpm" was not found.'
     }
 
-    pnpm dlx serve@latest @args
+    &'pnpm' 'dlx' 'serve@latest' @args
 }
 
 New-Alias -Name 'pnserve' -Value 'Start-PnpmServe'

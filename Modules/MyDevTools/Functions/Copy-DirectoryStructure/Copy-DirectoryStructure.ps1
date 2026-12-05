@@ -40,7 +40,7 @@ function Copy-DirectoryStructure {
     }
     if ($PSCmdlet.ShouldProcess($destDirectoryFullName, "Copy empty directory structure from $($targetDirectory.FullName)")) {
         # https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/xcopy#parameter
-        $null = xcopy.exe /E /T $targetDirectory.FullName $destDirectoryFullName
+        $null = &'xcopy.exe' '/E' '/T' $targetDirectory.FullName $destDirectoryFullName
     }
 }
 

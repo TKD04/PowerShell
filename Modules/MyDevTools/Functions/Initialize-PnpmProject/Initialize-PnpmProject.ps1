@@ -27,8 +27,8 @@ function Initialize-PnpmProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize pnpm project')) {
-        corepack prepare pnpm@latest --activate
-        pnpm init
+        &'corepack' 'prepare' 'pnpm@latest' '--activate'
+        &'pnpm' 'init'
     }
     if (-not (Test-StrictPath -LiteralPath $packageJsonFullName -PathType 'Leaf')) {
         throw "The path '$($packageJsonFullName)' does not exist."
@@ -39,8 +39,8 @@ function Initialize-PnpmProject {
         Export-Json -LiteralPath $packageJsonFullName -Hashtable $package
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        git add .
-        git commit -m 'chore: init pnpm project'
+        &'git' 'add' '.'
+        &'git' 'commit' '-m' 'chore: init pnpm project'
     }
 }
 

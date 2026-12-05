@@ -21,7 +21,7 @@ function Install-React {
     )
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install React packages using pnpm')) {
-        pnpm add @dependencies
-        pnpm add -D @devDependencies
+        &'pnpm' 'add' @dependencies
+        &'pnpm' 'add' '-D' @devDependencies
     }
 }

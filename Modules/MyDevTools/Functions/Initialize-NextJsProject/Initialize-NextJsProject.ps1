@@ -124,8 +124,8 @@ function Initialize-NextJsProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        git add .
-        git commit -m 'chore(scaffold): Next.js setup enhancements'
+        &'git' 'add' '.'
+        &'git' 'commit' '-m' 'chore(scaffold): Next.js setup enhancements'
     }
 
     Write-Host -Object '✅ Setup complete: Next.js project is now ready!' -ForegroundColor 'Green'
