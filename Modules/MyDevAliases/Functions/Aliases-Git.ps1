@@ -155,20 +155,24 @@ function Remove-GitStash {
 New-Alias -Name 'drop' -Value 'Remove-GitStash'
 
 function Clear-GitUntracked {
-    [CmdletBinding(ConfirmImpact = 'High')]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
     param()
 
-    &'git' 'clean' '-df'
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Remove untracked files and directories')) {
+        &'git' 'clean' '-df'
+    }
 }
 
 New-Alias -Name 'cl' -Value 'Clear-GitUntracked'
 
 function Clear-GitUntrackedX {
-    [CmdletBinding(ConfirmImpact = 'High')]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
     param()
 
-    # Removes all untracked files, including those in gitignore.
-    &'git' 'clean' '-xdf'
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Remove all untracked and ignored files and directories')) {
+        # Removes all untracked files, including those in gitignore.
+        &'git' 'clean' '-xdf'
+    }
 }
 
 New-Alias -Name 'clx' -Value 'Clear-GitUntrackedX'
