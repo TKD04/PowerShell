@@ -19,7 +19,6 @@
         'Initialize-VsCodeSetting'
         'Install-EsLint'
         'Install-Gulp'
-        'Install-Oxfmt'
         'Install-React'
         'Install-TailwindCss'
         'Install-TypeScript'
