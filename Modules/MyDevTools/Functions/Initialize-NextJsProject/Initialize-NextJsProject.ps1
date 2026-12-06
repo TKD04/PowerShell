@@ -102,7 +102,6 @@ function Initialize-NextJsProject {
     }
 
     Install-EsLint -Environment 'Next'
-    Install-Oxfmt -UseTailwindCss
     Install-Vitest
     Initialize-VsCodeSetting -Environment 'Frontend'
     if ($DeployToGitHubPages) {
