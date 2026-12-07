@@ -14,7 +14,6 @@
         'Import-Json'
         'Initialize-GitRepository'
         'Initialize-NextJsProject'
-        'Initialize-PnpmProject'
         'Initialize-ViteProject'
         'Initialize-VsCodeSetting'
         'Install-EsLint'

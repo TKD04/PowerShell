@@ -4,6 +4,10 @@ Adds Tailwind CSS to the current directory.
 
 .PARAMETER IsVite
 Specifies whether the project uses Vite.
+
+.NOTES
+Prerequisite:
+  - Bun
 #>
 function Install-TailwindCss {
     [CmdletBinding(SupportsShouldProcess)]
@@ -12,8 +16,8 @@ function Install-TailwindCss {
         [switch]$IsVite
     )
 
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" does not exist.'
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" does not exist.'
     }
 
     [string[]]$devDependencies = @(
@@ -45,7 +49,7 @@ function Install-TailwindCss {
             Copy-Item -Destination $styleCssFullName -Force
         }
     }
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Tailwind CSS packages using pnpm')) {
-        &'pnpm' 'add' '-D' @devDependencies
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Tailwind CSS packages')) {
+        &'bun' 'add' '-D' @devDependencies
     }
 }

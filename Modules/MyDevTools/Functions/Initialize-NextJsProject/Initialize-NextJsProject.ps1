@@ -1,11 +1,16 @@
 ﻿<#
 .SYNOPSIS
 Adds required packages to a Next.js project.
-Uses the command "pnpm dlx create-next-app@latest --use-pnpm" to create the project first.
+Ensures that "bun" is installed on your system beforehand and
+execute the command "bun create next-app@latest" to create the project before calling this function.
 Otherwise, this function will throw an error.
 
 .PARAMETER DeployToGitHubPages
 Specifies whether to deploy the site using GitHub Pages.
+
+.NOTES
+Prerequisite:
+  - Bun
 #>
 function Initialize-NextJsProject {
     [CmdletBinding(SupportsShouldProcess)]
@@ -16,14 +21,14 @@ function Initialize-NextJsProject {
 
     [string]$gitDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.git'
     [string]$packageJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'package.json'
-    [string]$pnpmLockYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-lock.yaml'
+    [string]$bunLockFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'bun.lock'
     [string]$tsConfigJsonFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'tsconfig.json'
 
     if (-not (Test-CommandExists -Command 'git')) {
         throw 'The command "git" does not exist.'
     }
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" does not exist.'
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" does not exist.'
     }
     if (-not (Test-GitClean)) {
         throw 'Git working tree or staging area must not contain any uncommitted changes.'
@@ -34,8 +39,8 @@ function Initialize-NextJsProject {
     if (-not(Test-StrictPath -LiteralPath $packageJsonFullName -PathType 'Leaf')) {
         throw "The path '$($packageJsonFullName)' does not exist."
     }
-    if (-not (Test-StrictPath -LiteralPath $pnpmLockYamlFullName -PathType 'Leaf')) {
-        throw "The path '$($pnpmLockYamlFullName)' does not exist."
+    if (-not (Test-StrictPath -LiteralPath $bunLockFullName -PathType 'Leaf')) {
+        throw "The path '$($bunLockFullName)' does not exist."
     }
     if (-not (Test-StrictPath -LiteralPath $tsConfigJsonFullName -PathType 'Leaf')) {
         throw "The path '$($tsConfigJsonFullName)' does not exist."
@@ -76,14 +81,6 @@ function Initialize-NextJsProject {
         Copy-Item -Destination $gitIgnoreFullName -Force
     }
 
-    <# pnpm-workspace.yaml #>
-    # Add pnpm-workspace.yaml to allow required packages to run build scripts.
-    [string]$pnpmWorkspaceYamlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'pnpm-workspace.yaml'
-    if ($PSCmdlet.ShouldProcess($pnpmWorkspaceYamlFullName, 'Create pnpm-workspace.yaml')) {
-        Join-Path -Path $PSScriptRoot -ChildPath 'templates', 'pnpm-workspace.yaml' |
-        Copy-Item -Destination $pnpmWorkspaceYamlFullName -Force
-    }
-
     <# globals.d.ts #>
     # Add globals.d.ts so layout.tsx can import "./global.css" without TypeScript errors.
     [string]$globalsDTsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'globals.d.ts'
@@ -106,7 +103,7 @@ function Initialize-NextJsProject {
     Initialize-VsCodeSetting -Environment 'Frontend'
     if ($DeployToGitHubPages) {
         [string]$workflowsDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath '.github' 'workflows'
-        [string]$workflowYmlName = 'pnpm-nextjs.yml'
+        [string]$workflowYmlName = 'deploy-github-pages.yml'
         [string]$workflowYmlFullName = Join-Path -Path $workflowsDirectoryFullName -ChildPath $workflowYmlName
 
         if ($PSCmdlet.ShouldProcess($workflowsDirectoryFullName, 'Create GitHub Actions workflows directory')) {

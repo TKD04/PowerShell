@@ -45,10 +45,10 @@
         'Clear-Directory'
         'Remove-GitRepository'
         'Remove-NodeModule'
-        # pnpm
-        'New-PnpmViteProject'
-        'New-PnpmNextJsProject'
-        'Start-PnpmServe'
+        # Bun
+        'New-BunViteProject'
+        'New-BunNextJsProject'
+        'Start-BunServe'
         # PowerShell
         'Stop-PowerShellSession'
     )
@@ -96,11 +96,10 @@
         'cldir'
         'rmgh'
         'rmnode'
-        # pnpm
-        'pn'
-        'pnvite'
-        'pnnext'
-        'pnserve'
+        # Bun
+        'bnvite'
+        'bnnext'
+        'bnserve'
         # PowerShell
         'e'
     )

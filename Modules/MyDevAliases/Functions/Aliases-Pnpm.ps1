@@ -1,39 +1,29 @@
-﻿New-Alias -Name 'pn' -Value 'pnpm'
-
-function New-PnpmViteProject {
-    if (-not (Test-CommandExists -Command 'corepack')) {
-        throw 'The command "corepack" was not found.'
-    }
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" was not found.'
+﻿function New-BunViteProject {
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" was not found.'
     }
 
-    &'corepack' 'prepare' 'pnpm@latest' '--activate'
-    &'pnpm' 'create' 'vite@latest'
+    &'bun' 'create' 'vite'
 }
 
-New-Alias -Name 'pnvite' -Value 'New-PnpmViteProject'
+New-Alias -Name 'bnvite' -Value 'New-BunViteProject'
 
-function New-PnpmNextJsProject {
-    if (-not (Test-CommandExists -Command 'corepack')) {
-        throw 'The command "corepack" was not found.'
-    }
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" was not found.'
+function New-BunNextJsProject {
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" was not found.'
     }
 
-    &'corepack' 'prepare' 'pnpm@latest' '--activate'
-    &'pnpm' 'dlx' 'create-next-app@latest' '--use-pnpm'
+    &'bun' 'create' 'next-app@latest'
 }
 
-New-Alias -Name 'pnnext' -Value 'New-PnpmNextJsProject'
+New-Alias -Name 'bnnext' -Value 'New-BunNextJsProject'
 
-function Start-PnpmServe {
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" was not found.'
+function Start-BunServe {
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" was not found.'
     }
 
-    &'pnpm' 'dlx' 'serve@latest' @args
+    &'bunx' 'serve@latest' @args
 }
 
-New-Alias -Name 'pnserve' -Value 'Start-PnpmServe'
+New-Alias -Name 'bnserve' -Value 'Start-BunServe'

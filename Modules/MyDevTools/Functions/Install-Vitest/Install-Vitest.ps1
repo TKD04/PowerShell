@@ -1,14 +1,18 @@
 ﻿<#
 .SYNOPSIS
 Adds Vitest to the current directory and creates npm scripts for running tests and coverage.
+
+.NOTES
+Prerequisite:
+  - Bun
 #>
 function Install-Vitest {
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([System.Void])]
     param()
 
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" does not exist.'
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" does not exist.'
     }
 
     [string[]]$devDependencies = @(
@@ -21,6 +25,6 @@ function Install-Vitest {
         'coverage' = 'vitest run --coverage'
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install Vitest packages')) {
-        &'pnpm' 'add' '-D' @devDependencies
+        &'bun' 'add' '-D' @devDependencies
     }
 }

@@ -8,6 +8,10 @@ Specifies the target environment:
 - Vite (uses the browser configuration)
 - ViteReact
 - Next
+
+.NOTES
+Prerequisite:
+  - Bun
 #>
 function Install-EsLint {
     [CmdletBinding(SupportsShouldProcess)]
@@ -18,8 +22,8 @@ function Install-EsLint {
         [string]$Environment
     )
 
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" does not exist.'
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" does not exist.'
     }
 
     [string]$eslintConfigMjsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'eslint.config.mjs'
@@ -82,25 +86,11 @@ function Install-EsLint {
 
             if ($shouldRemoveNextJsLintConfig) {
                 if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Remove "eslint-config-next" package')) {
-                    &'pnpm' 'rm' 'eslint-config-next'
+                    &'bun' 'rm' 'eslint-config-next'
                 }
             }
         }
     }
-    <# pnpm-workspace.yaml #>
-    # Skip for Next.js because Initialize-NextJsProject provides
-    # its own pnpm-workspace.yaml with allowBuilds entries
-    # for esbuild, sharp, and unrs-resolver.
-    if ($Environment -ne 'Next') {
-        [string]$pnpmWorkspaceYmlName = 'pnpm-workspace.yaml'
-        [string]$pnpmWorkspaceYmlFullName = Join-Path -Path $PWD.ProviderPath -ChildPath $pnpmWorkspaceYmlName
-
-        if ($PSCmdlet.ShouldProcess($pnpmWorkspaceYmlFullName, 'Create pnpm-workspace.yaml')) {
-            Join-Path -Path $PSScriptRoot -ChildPath 'templates', $pnpmWorkspaceYmlName |
-            Copy-Item -Destination $pnpmWorkspaceYmlFullName -Force
-        }
-    }
-
     Add-NpmScript -NameToScript @{
         'lint' = 'eslint . --cache'
     }
@@ -108,7 +98,7 @@ function Install-EsLint {
         Join-Path -Path $PSScriptRoot -ChildPath 'templates', $eslintConfigTemplates[$Environment] |
         Copy-Item -Destination $eslintConfigMjsFullName -Force
     }
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install ESLint packages using pnpm')) {
-        &'pnpm' 'add' '-D' @devDependencies
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install ESLint packages')) {
+        &'bun' 'add' '-D' @devDependencies
     }
 }

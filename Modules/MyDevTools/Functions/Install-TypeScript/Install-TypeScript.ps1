@@ -7,6 +7,10 @@ Exactly one environment must be selected:
 - Node
 - Vite
 - ViteReact
+
+.NOTES
+Prerequisite:
+  - Bun
 #>
 function Install-TypeScript {
     [CmdletBinding(SupportsShouldProcess)]
@@ -17,8 +21,8 @@ function Install-TypeScript {
         [string]$Environment
     )
 
-    if (-not (Test-CommandExists -Command 'pnpm')) {
-        throw 'The command "pnpm" does not exist.'
+    if (-not (Test-CommandExists -Command 'bun')) {
+        throw 'The command "bun" does not exist.'
     }
 
     [string]$tsConfigJsonName = 'tsconfig.json'
@@ -112,8 +116,8 @@ function Install-TypeScript {
     foreach ($key in $compilerOptionsTemplates[$Environment].Keys) {
         $tsConfig['compilerOptions'][$key] = $compilerOptionsTemplates[$Environment][$key]
     }
-    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript packages using pnpm')) {
-        &'pnpm' 'add' '-D' @devDependencies
+    if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Install TypeScript packages')) {
+        &'bun' 'add' '-D' @devDependencies
     }
     if ($PSCmdlet.ShouldProcess($tsConfigJsonName, "Create $($tsConfigJsonName) (overwrite if it exists)")) {
         Join-Path -Path $PWD.ProviderPath -ChildPath $tsConfigJsonName |
