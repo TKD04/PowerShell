@@ -28,7 +28,7 @@ function Copy-DirectoryStructure {
         throw 'This function is supported only on Windows.'
     }
 
-    [System.IO.DirectoryInfo]$targetDirectory = Get-Item -LiteralPath $LiteralPath
+    [System.IO.DirectoryInfo]$targetDirectory = Get-Item -LiteralPath $LiteralPath -Force
     [string]$destDirectoryFullName = Join-Path -Path $PWD.ProviderPath -ChildPath "_$($targetDirectory.Name)"
 
     if (Test-StrictPath -LiteralPath $destDirectoryFullName) {

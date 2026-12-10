@@ -21,7 +21,7 @@ function Remove-DirectoryFast {
                 if (Test-StrictPath -LiteralPath $_ -PathType 'Leaf') {
                     throw "The path '$($_)' is a file."
                 }
-                if ($null -eq (Get-Item -LiteralPath $_).Parent) {
+                if ($null -eq (Get-Item -LiteralPath $_ -Force).Parent) {
                     throw "Refusing to remove drive root '$($_)'."
                 }
 
@@ -34,7 +34,7 @@ function Remove-DirectoryFast {
             throw 'This function is supported only on Windows.'
         }
 
-        [System.IO.DirectoryInfo]$targetDirectory = Get-Item -LiteralPath $LiteralPath
+        [System.IO.DirectoryInfo]$targetDirectory = Get-Item -LiteralPath $LiteralPath -Force
         [string]$EmptyDirectoryFullName = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ([System.Guid]::NewGuid())
         [bool]$isCurrentInTarget = $PWD.ProviderPath -ieq $targetDirectory.FullName -or
         $PWD.ProviderPath.StartsWith($targetDirectory.FullName + [System.IO.Path]::DirectorySeparatorChar)
