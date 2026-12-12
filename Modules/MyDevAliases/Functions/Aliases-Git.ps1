@@ -83,6 +83,11 @@ function Select-GitCherryPick {
 
 New-Alias -Name 'cherry' -Value 'Select-GitCherryPick'
 
+function Invoke-GitCheckout {
+    &'git' 'checkout' @args
+}
+New-Alias -Name 'che' -Value 'Invoke-GitCheckout'
+
 function Get-GitBranch {
     &'git' 'branch' @args
 }
