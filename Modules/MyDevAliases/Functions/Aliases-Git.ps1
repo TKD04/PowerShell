@@ -98,13 +98,13 @@ New-Alias -Name 'braa' -Value 'Get-GitBranchAll'
 function Switch-GitBranch {
     &'git' 'switch' @args
 }
-New-Alias -Name 'che' -Value 'Switch-GitBranch'
+New-Alias -Name 'swb' -Value 'Switch-GitBranch'
 
 function New-GitBranch {
     &'git' 'switch' '-c' @args
 }
 
-New-Alias -Name 'cheb' -Value 'New-GitBranch'
+New-Alias -Name 'swc' -Value 'New-GitBranch'
 
 function Remove-GitBranch {
     &'git' 'branch' '-d' @args
