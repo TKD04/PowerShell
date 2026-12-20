@@ -1,44 +1,8 @@
-﻿@{
-    RootModule        = 'MyDevTools.psm1'
+@{
+    RootModule        = 'MyDevTools'
     ModuleVersion     = '0.0.1'
-    FunctionsToExport = @(
-        'Add-NpmScript'
-        'ConvertTo-LossyWebP'
-        'Add-VsCodeFrontendSetting'
-        'Add-VsCodePowerShellSetting'
-        'Copy-DirectoryStructure'
-        'Disable-SleepPrevention'
-        'Enable-SleepPrevention'
-        'Export-ChocolateyPackageList'
-        'Export-Json'
-        'Import-Json'
-        'Initialize-GitRepository'
-        'Initialize-NextJsProject'
-        'Initialize-ViteProject'
-        'Initialize-VsCodeSetting'
-        'Install-EsLint'
-        'Install-Gulp'
-        'Install-React'
-        'Install-TailwindCss'
-        'Install-TypeScript'
-        'Install-Vitest'
-        'Invoke-ComputerSleep'
-        'Remove-DirectoryFast'
-        'Remove-NpmScript'
-        'Rename-FileExtension'
-        'Rename-ItemsToSequential'
-        'Start-MicrosoftRewardsSearch'
-        'Test-CommandExists'
-        'Test-GitClean'
-        'Test-StrictPath'
-        'Wait-ProcessSleepPrevention'
-    )
-    AliasesToExport   = @(
-        'cptree'
-        'ginit'
-        'pinit'
-        'rmfiles'
-        'rmdirf'
-        'renext'
-    )
+    GUID              = '2fbfb568-651e-46bc-9509-f5ab2f05ecd1'
+    FunctionsToExport = @('New-BunNextJsProject','New-BunViteProject','Start-BunServe','Add-GitStage','Add-GitStagePatch','Clear-GitUntracked','Clear-GitUntrackedX','Find-GitLog','Get-GitBranch','Get-GitBranchAll','Get-GitDiff','Get-GitLog','Get-GitLog3','Get-GitStageDiff','Get-GitStash','Get-GitStatus','Invoke-GitCheckout','Invoke-GitFetch','Invoke-GitRebase','Merge-Git','Move-Git','New-GitBranch','Push-Git','Receive-GitStash','Remove-Git','Remove-GitBranch','Remove-GitStash','Reset-GitCommitHard','Reset-GitCommitMixed','Reset-GitCommitSoft','Reset-GitStage','Restore-Git','Save-GitStashUntracked','Select-GitCherryPick','Show-Git','Stop-GitMerge','Submit-GitCommitAll','Submit-GitCommitAmend','Submit-GitCommitAmendNoEdit','Switch-GitBranch','Update-GitRemote','Clear-Directory','Remove-GitRepository','Remove-NodeModule','Stop-PowerShellSession','Add-NpmScript','ConvertTo-LossyWebp','Copy-DirectoryStructure','Disable-SleepPrevention','Enable-SleepPrevention','Export-ChocolateyPackageList','Export-JSON','Import-JSON','Initialize-GitRepository','Initialize-NextJsProject','Initialize-ViteProject','Initialize-VsCodeSetting','Install-ESLint','Install-React','Install-TailwindCss','Install-TypeScript','Install-Vitest','Invoke-ComputerSleep','Remove-DirectoryFast','Remove-NpmScript','Rename-FileExtension','Rename-ItemsToSequential','Start-MicrosoftRewardsSearch','Test-CommandExists','Test-GitClean','Test-StrictPath','Wait-ProcessSleepPrevention')
+    CmdletsToExport   = @()
+    AliasesToExport   = @('bnnext','bnvite','bnserve','a','ap','cl','clx','lgrep','bra','braa','dif','l','ll','difs','stal','st','che','fetch','rebase','merge','gmv','swc','psh','pop','grm','brad','drop','reh','rem','res','unst','restore','sta','cherry','show','mergea','ca','cam','camn','swb','pull','cldir','rmgh','rmnode','e','cptree','ginit','rmdirf','renext')
 }
