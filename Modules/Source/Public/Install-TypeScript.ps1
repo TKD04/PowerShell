@@ -74,7 +74,7 @@ function Install-TypeScript {
             'target'           = 'ESNext'
         }
         'Vite'      = @{
-            'module'           = 'esnext'
+            'module'           = 'ESNext'
             'moduleResolution' = 'bundler'
             'paths'            = @{
                 '@/*' = @(

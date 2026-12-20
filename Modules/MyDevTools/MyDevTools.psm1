@@ -1201,7 +1201,7 @@ Adds ESLint and its configuration to the current directory.
 
 .PARAMETER Environment
 Specifies the target environment:
-- Node
+- Bun
 - Vite (uses the browser configuration)
 - ViteReact
 - Next
@@ -1215,7 +1215,7 @@ function Install-EsLint {
     [OutputType([System.Void])]
     param (
         [Parameter(Mandatory)]
-        [ValidateSet('Node', 'Vite', 'ViteReact', 'Next')]
+        [ValidateSet('Bun', 'Vite', 'ViteReact', 'Next')]
         [string]$Environment
     )
 
@@ -1225,7 +1225,7 @@ function Install-EsLint {
 
     [string]$eslintConfigMjsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'eslint.config.mjs'
     [hashtable]$eslintConfigTemplates = @{
-        'Node'      = 'eslint-node.config.mjs'
+        'Bun'       = 'eslint-bun.config.mjs'
         'Vite'      = 'eslint-browser-vite.config.mjs'
         'ViteReact' = 'eslint-browser-vite-react.config.mjs'
         'Next'      = 'eslint-browser-next.config.mjs'
@@ -1400,7 +1400,7 @@ Adds TypeScript and its settings to the current directory.
 
 .PARAMETER Environment
 Exactly one environment must be selected:
-- Node
+- Bun
 - Vite
 - ViteReact
 
@@ -1413,7 +1413,7 @@ function Install-TypeScript {
     [OutputType([System.Void])]
     param (
         [Parameter(Mandatory)]
-        [ValidateSet('Node', 'Vite', 'ViteReact')]
+        [ValidateSet('Bun', 'Vite', 'ViteReact')]
         [string]$Environment
     )
 
@@ -1444,7 +1444,7 @@ function Install-TypeScript {
             'noUncheckedSideEffectImports'       = $true
             'resolveJsonModule'                  = $true
             <# Emit #>
-            'sourceMap'                          = $true
+            'noEmit'                             = $true
             <# Interop Constraints #>
             'erasableSyntaxOnly'                 = $true
             'esModuleInterop'                    = $true
@@ -1461,19 +1461,16 @@ function Install-TypeScript {
         }
     }
     [hashtable]$compilerOptionsTemplates = @{
-        # https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
-        # https://github.com/tsconfig/bases/tree/main/bases
-        # For Node.js 24.
-        'Node'      = @{
-            'module'           = 'nodenext'
-            'moduleResolution' = 'nodenext'
-            'types'            = @('node')
-            'outDir'           = './dist'
-            'lib'              = @('es2024')
-            'target'           = 'es2024'
+        'Bun'       = @{
+            'module'           = 'Preserve'
+            'moduleResolution' = 'bundler'
+            'types'            = @('bun')
+            'lib'              = @('ESNext')
+            'moduleDetection'  = 'force'
+            'target'           = 'ESNext'
         }
         'Vite'      = @{
-            'module'           = 'esnext'
+            'module'           = 'ESNext'
             'moduleResolution' = 'bundler'
             'paths'            = @{
                 '@/*' = @(
@@ -1488,7 +1485,6 @@ function Install-TypeScript {
             )
             'moduleDetection'  = 'force'
             'target'           = 'ES2023'
-            'noEmit'           = $true
         }
         'ViteReact' = @{
             'tsBuildInfoFile' = './node_modules/.tmp/tsconfig.app.tsbuildinfo'
@@ -1499,8 +1495,8 @@ function Install-TypeScript {
         'typescript'
     )
 
-    if ($Environment -eq 'Node') {
-        $devDependencies += '@types/node'
+    if ($Environment -eq 'Bun') {
+        $devDependencies += '@types/bun'
     }
     if ($Environment -eq 'ViteReact') {
         $tsConfigJsonName = 'tsconfig.app.json'
@@ -1520,7 +1516,7 @@ function Install-TypeScript {
         Export-Json -Hashtable $tsConfig
     }
 }
-#EndRegion '.\Public\Install-TypeScript.ps1' 127
+#EndRegion '.\Public\Install-TypeScript.ps1' 123
 #Region '.\Public\Install-Vitest.ps1' -1
 
 <#
