@@ -4,7 +4,7 @@ Adds ESLint and its configuration to the current directory.
 
 .PARAMETER Environment
 Specifies the target environment:
-- Node
+- Bun
 - Vite (uses the browser configuration)
 - ViteReact
 - Next
@@ -18,7 +18,7 @@ function Install-EsLint {
     [OutputType([System.Void])]
     param (
         [Parameter(Mandatory)]
-        [ValidateSet('Node', 'Vite', 'ViteReact', 'Next')]
+        [ValidateSet('Bun', 'Vite', 'ViteReact', 'Next')]
         [string]$Environment
     )
 
@@ -28,7 +28,7 @@ function Install-EsLint {
 
     [string]$eslintConfigMjsFullName = Join-Path -Path $PWD.ProviderPath -ChildPath 'eslint.config.mjs'
     [hashtable]$eslintConfigTemplates = @{
-        'Node'      = 'eslint-node.config.mjs'
+        'Bun'       = 'eslint-bun.config.mjs'
         'Vite'      = 'eslint-browser-vite.config.mjs'
         'ViteReact' = 'eslint-browser-vite-react.config.mjs'
         'Next'      = 'eslint-browser-next.config.mjs'
