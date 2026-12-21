@@ -354,6 +354,14 @@ function Stop-GitMerge {
 
 New-Alias -Name 'mergea' -Value 'Stop-GitMerge'
 #EndRegion '.\Public\Aliases-Git\Stop-GitMerge.ps1' 6
+#Region '.\Public\Aliases-Git\Submit-GitCommit.ps1' -1
+
+function Submit-GitCommit {
+    &'git' 'commit' '-m' @args
+}
+
+New-Alias -Name 'c' -Value 'Submit-GitCommit'
+#EndRegion '.\Public\Aliases-Git\Submit-GitCommit.ps1' 6
 #Region '.\Public\Aliases-Git\Submit-GitCommitAll.ps1' -1
 
 function Submit-GitCommitAll {
