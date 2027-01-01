@@ -29,7 +29,7 @@ function Initialize-GitRepository {
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Git repository')) {
         &'git' 'init'
-        &'git' 'add' $gitignoreFullName
+        &'git' 'add' '--' $gitignoreFullName
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create initial commit')) {
         &'git' 'commit' '-m' 'chore: initial commit'

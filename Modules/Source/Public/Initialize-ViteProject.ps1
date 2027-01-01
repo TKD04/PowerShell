@@ -102,7 +102,7 @@ function Initialize-ViteProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        &'git' 'add' '.'
+        &'git' 'add' '--' '.'
         &'git' 'commit' '-m' 'chore(scaffold): Vite project setup'
     }
 

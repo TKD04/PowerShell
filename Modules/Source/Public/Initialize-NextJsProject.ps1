@@ -120,7 +120,7 @@ function Initialize-NextJsProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        &'git' 'add' '.'
+        &'git' 'add' '--' '.'
         &'git' 'commit' '-m' 'chore(scaffold): Next.js setup enhancements'
     }
 

@@ -84,7 +84,7 @@ function ConvertTo-LossyWebP {
             [string]$webpImageFullName = Join-Path -Path $destDirectoryFullName -ChildPath ($_.BaseName + '.webp')
 
             if ($PSCmdlet.ShouldProcess($webpImageFullName, 'Create converted WebP file')) {
-                &'cwebp' $webpOptions '-o' $webpImageFullName -- $_.FullName
+                &'cwebp' $webpOptions '-o' $webpImageFullName '--' $_.FullName
             }
         }
     }

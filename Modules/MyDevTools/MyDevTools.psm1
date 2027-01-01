@@ -533,7 +533,7 @@ function ConvertTo-LossyWebP {
             [string]$webpImageFullName = Join-Path -Path $destDirectoryFullName -ChildPath ($_.BaseName + '.webp')
 
             if ($PSCmdlet.ShouldProcess($webpImageFullName, 'Create converted WebP file')) {
-                &'cwebp' $webpOptions '-o' $webpImageFullName -- $_.FullName
+                &'cwebp' $webpOptions '-o' $webpImageFullName '--' $_.FullName
             }
         }
     }
@@ -846,7 +846,7 @@ function Initialize-GitRepository {
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Initialize Git repository')) {
         &'git' 'init'
-        &'git' 'add' $gitignoreFullName
+        &'git' 'add' '--' $gitignoreFullName
     }
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create initial commit')) {
         &'git' 'commit' '-m' 'chore: initial commit'
@@ -980,7 +980,7 @@ function Initialize-NextJsProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        &'git' 'add' '.'
+        &'git' 'add' '--' '.'
         &'git' 'commit' '-m' 'chore(scaffold): Next.js setup enhancements'
     }
 
@@ -1093,7 +1093,7 @@ function Initialize-ViteProject {
     }
 
     if ($PSCmdlet.ShouldProcess($PWD.ProviderPath, 'Create setup commit')) {
-        &'git' 'add' '.'
+        &'git' 'add' '--' '.'
         &'git' 'commit' '-m' 'chore(scaffold): Vite project setup'
     }
 
